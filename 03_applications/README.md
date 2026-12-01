@@ -180,6 +180,9 @@ Argo CD is installed in the `unique` namespace. With `argoAuth: admin` (see abov
 
 ## Troubleshooting
 
+For problems met while setting up a sandbox (cluster access, bootstrap, images, certificates, Zitadel, admin
+menus), see [docs/sandbox-setup-issues.md](../docs/sandbox-setup-issues.md).
+
 ### "no active client not found" when opening the chat app
 
 This error appears when the chat web app tries to restore the session (silent sign-in / refresh token) but the **OIDC client** it uses is not registered or does not match the **test** Zitadel instance. The values in the repo (`ZITADEL_CLIENT_ID`, `ZITADEL_PROJECT_ID`) are placeholders and must match an application created in the **test** Zitadel.
