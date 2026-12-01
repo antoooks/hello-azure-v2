@@ -6,7 +6,7 @@ env:
   ELASTICSEARCH_URL: https://elasticsearch-ingestion-es-http.unique.svc:9200
   ELASTICSEARCH_USERNAME: elastic
   INGESTION_UPLOAD_API_URL: https://api.sb-trilaksono.unique.dev/scoped/ingestion/upload
-  ZITADEL_ROOT_ORG_ID: "401146677949366451"
+  ZITADEL_ROOT_ORG_ID: "401146677949431987" # Cluster IAM org (not the instance ID)
 envVars:
   - name: RABBITMQ_USERNAME
     valueFrom:
