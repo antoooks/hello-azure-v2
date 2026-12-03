@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root{
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body{margin:0; font:14px system-ui, sans-serif}
+  img{max-width:100%}
+  [hidden]{display:none !important}
+</style>
+<title>Sandbox Setup Memes</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a meme feed - sticker cards with a drawn panel, a punchline, and the real fix stapled to the bottom. */
+:root{
+  --paper:#eef0f6;
+  --card:#ffffff;
+  --ink:#121318;
+  --ink-2:#55596b;
+  --line:#121318;
+  --hot:#ff4a33;
+  --zap:#ffcf00;
+  --cool:#2f6bff;
+  --mint:#00a97a;
+  --grape:#8b5cf6;
+  --shadow:rgba(18,19,24,1);
+  --code-bg:#f3f4fa;
+  --display:"Anton", "Haettenschweiler", "Arial Narrow", Impact, sans-serif;
+  --body:"Inter", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e0f15; --card:#181a24; --ink:#f1f2f7; --ink-2:#a2a7bd; --line:#2b2f40;
+    --hot:#ff6a55; --zap:#ffd84d; --cool:#6b94ff; --mint:#2fd6a6; --grape:#a98cff;
+    --shadow:rgba(0,0,0,.85); --code-bg:#10121a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e0f15; --card:#181a24; --ink:#f1f2f7; --ink-2:#a2a7bd; --line:#2b2f40;
+  --hot:#ff6a55; --zap:#ffd84d; --cool:#6b94ff; --mint:#2fd6a6; --grape:#a98cff;
+  --shadow:rgba(0,0,0,.85); --code-bg:#10121a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.6; margin:0}
+.wrap{max-width:1180px; margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));}
+h1,h2{font-family:var(--display); font-weight:400; letter-spacing:.01em; text-wrap:balance; margin:0; text-transform:uppercase}
+a{color:var(--cool)}
+code{font-family:var(--mono); font-size:.87em}
+
+/* hero */
+header.hero{padding-block:42px 10px}
+.kicker{font-family:var(--mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-2)}
+header.hero h1{font-size:clamp(38px,8.5vw,86px); line-height:.95; margin:14px 0 0}
+header.hero h1 em{font-style:normal; color:var(--hot)}
+header.hero p{max-width:62ch; margin:18px 0 0; font-size:16.5px; color:var(--ink-2)}
+.bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:24px}
+.pill{font-family:var(--mono); font-size:12px; border:2px solid var(--line); border-radius:999px; padding:7px 13px; background:var(--card); cursor:pointer; color:var(--ink)}
+.pill[aria-pressed="true"]{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+.pill:focus-visible{outline:3px solid var(--cool); outline-offset:2px}
+
+/* feed */
+.feed{display:flex; flex-direction:column; gap:24px; padding-block:30px 20px}
+.meme{
+  background:var(--card); border:2px solid var(--line); border-radius:4px;
+  box-shadow:6px 6px 0 var(--shadow); overflow:hidden; min-width:0;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.meme:hover{transform:translate(-2px,-2px); box-shadow:9px 9px 0 var(--shadow)}
+.meme .top{display:flex; gap:9px; align-items:center; padding:11px 14px; border-bottom:2px solid var(--line); flex-wrap:wrap}
+.id{font-family:var(--mono); font-size:11.5px; font-weight:600; background:var(--ink); color:var(--paper); padding:2px 7px; border-radius:3px}
+.fmt{font-family:var(--mono); font-size:11px; color:var(--ink-2); margin-left:auto; text-align:right}
+.cap{font-family:var(--display); text-transform:uppercase; line-height:1.08; font-size:clamp(19px,2.3vw,26px); padding:14px 14px 0; text-wrap:balance; overflow-wrap:anywhere}
+.cap.bot{padding:0 14px 14px; color:var(--hot)}
+.stage{background:var(--paper); border-block:2px solid var(--line); margin:14px 0; padding:0; display:block}
+.stage svg{display:block; width:100%; height:auto; max-width:100%}
+.txtstage{background:var(--paper); border-block:2px solid var(--line); margin:14px 0; padding:20px 16px; font-family:var(--mono); font-size:13.5px; line-height:2; overflow-wrap:anywhere}
+.txtstage b{font-family:var(--display); font-weight:400; font-size:19px; letter-spacing:.02em; display:block; text-transform:uppercase}
+.txtstage .hit{color:var(--hot)}
+.txtstage .ok{color:var(--mint)}
+.fix{padding:0 14px 16px}
+.fix .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--mint); display:block; margin-bottom:6px}
+.fix p{margin:0; font-size:14px; color:var(--ink); overflow-wrap:anywhere}
+.fix p + p{margin-top:8px}
+.fix ul{margin:6px 0 0; padding-left:18px; font-size:14px}
+.fix li{margin-bottom:5px; overflow-wrap:anywhere}
+pre{font-family:var(--mono); font-size:12.5px; line-height:1.65; background:var(--code-bg); border:1.5px solid var(--line);
+  border-radius:4px; padding:11px 12px; margin:9px 0 0; overflow-x:auto}
+pre .c{color:var(--ink-2)}
+
+/* section headers */
+.lvl{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; padding-block:34px 0; border-top:2px solid var(--line); margin-top:16px}
+.lvl h2{font-size:clamp(22px,3.6vw,34px)}
+.lvl .n{font-family:var(--mono); font-size:12px; color:var(--ink-2)}
+.lvl .ct{font-family:var(--mono); font-size:12px; color:var(--ink-2); margin-left:auto}
+
+/* svg paint */
+.ink{fill:var(--ink)} .pap{fill:var(--paper)} .crd{fill:var(--card)}
+.hot{fill:var(--hot)} .zap{fill:var(--zap)} .cool{fill:var(--cool)} .mint{fill:var(--mint)} .grape{fill:var(--grape)}
+.st{stroke:var(--line); stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round}
+.st2{stroke:var(--line); stroke-width:2; fill:none; stroke-linecap:round}
+text{font-family:"JetBrains Mono", monospace; font-size:12px; fill:var(--ink); font-weight:600}
+text.sm{font-size:10px; font-weight:400}
+text.big{font-family:"Anton", sans-serif; font-size:19px; font-weight:400}
+.flicker{animation:flick .5s steps(2) infinite alternate}
+@keyframes flick{from{transform:translateY(0) scaleY(1)}to{transform:translateY(-2px) scaleY(1.07)}}
+.drip{animation:drip 2.6s ease-in infinite}
+@keyframes drip{0%,55%{transform:translateY(0); opacity:0}70%{opacity:1}100%{transform:translateY(16px); opacity:0}}
+.pulse{animation:pls 1.8s ease-in-out infinite}
+@keyframes pls{0%,100%{opacity:.35}50%{opacity:1}}
+.spin{animation:spin 7s linear infinite; transform-origin:160px 100px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tumble{animation:tum 5s linear infinite}
+@keyframes tum{0%{transform:translateX(-30px) rotate(0)}100%{transform:translateX(330px) rotate(540deg)}}
+footer{border-top:2px solid var(--line); margin-top:30px; padding-block:26px 46px; color:var(--ink-2); font-size:13.5px}
+
+/* one card per row: panel on the left, words on the right */
+@media (min-width:860px){
+  .meme{display:grid; grid-template-columns:440px minmax(0,1fr); align-items:stretch}
+  .meme .top{grid-column:1 / -1}
+  .meme .stage, .meme .txtstage{grid-column:1; grid-row:2 / span 3; margin:0; border:0; border-right:2px solid var(--line);
+    display:flex; flex-direction:column; justify-content:center; min-width:0}
+  .meme .cap{grid-column:2; grid-row:2; padding:20px 22px 0}
+  .meme .cap.bot{grid-column:2; grid-row:3; padding:10px 22px 0; align-self:start}
+  .meme .fix{grid-column:2; grid-row:4; padding:18px 22px 22px; align-self:start}
+  .meme .fix .lbl{margin-bottom:8px}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important; transition:none !important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="hero">
+  <div class="kicker">docs/sandbox-setup-issues.md &middot; 23 findings &middot; 0 of them funny at the time</div>
+  <h1>I spun up a sandbox and <em>it spun back</em></h1>
+  <p>Every real failure from bringing up a personal hello-azure sandbox, delivered in the only format that does justice to losing an afternoon to a client ID. The fix under each panel is the actual fix.</p>
+  <div class="bar" id="filters">
+    <button class="pill" type="button" aria-pressed="true" data-f="all">ALL 23</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l1">TERRAFORM</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l2">ARGO CD</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l3">IMAGES</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l4">TLS</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l5">ZITADEL</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l6">PLATFORM</button>
+    <button class="pill" type="button" aria-pressed="false" data-f="l7">APPS</button>
+  </div>
+</header>
+
+<section class="lvlwrap" data-l="l1">
+  <div class="lvl"><span class="n">01</span><h2>Cluster access and Terraform</h2><span class="ct">5 findings</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l1">
+      <div class="top"><span class="id">1.1</span><span class="fmt">two buttons</span></div>
+      <p class="cap">kubectl times out and you must now choose</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t11"><title id="t11">A worried engineer sweating over two buttons: keep the cluster private, or rebuild it public.</title><rect x="4" y="44" width="150" height="112" rx="10" fill="#39404f"/><rect x="12" y="52" width="134" height="96" rx="7" fill="#262c38"/><circle cx="54" cy="104" r="28" fill="#9e2b1f"/><ellipse cx="54" cy="99" rx="28" ry="24" fill="#e2503a"/><circle cx="116" cy="104" r="28" fill="#c09000"/><ellipse cx="116" cy="99" rx="28" ry="24" fill="#f5c518"/><text class="sm" x="54" y="96" text-anchor="middle" style="fill:#fff">KEEP IT</text><text class="sm" x="54" y="108" text-anchor="middle" style="fill:#fff">PRIVATE</text><text class="sm" x="116" y="96" text-anchor="middle" style="fill:#2a2206">REBUILD</text><text class="sm" x="116" y="108" text-anchor="middle" style="fill:#2a2206">PUBLIC</text><text class="sm" x="92" y="172" text-anchor="middle">aks_private_cluster_enabled</text><g transform="translate(238,182) scale(0.95)"><path d="M36 -44 L46 -10" fill="none" stroke="#3f6fd8" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 -10 L45 14" fill="none" stroke="#f0c49f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="22" rx="8.5" ry="8.925" fill="#f0c49f"/><path d="M-34 -42 L-64 -26" fill="none" stroke="#3f6fd8" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-64 -26 L-94 -34" fill="none" stroke="#f0c49f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-101" cy="-36" rx="8.5" ry="8.925" fill="#f0c49f"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#f0c49f"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#d2a178"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#3f6fd8"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#2f54a8" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#2f54a8" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#d2a178"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#d2a178"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#f0c49f"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#d2a178" opacity=".45"/><path d="M-21 -95 c-3 -24 9 -32 21 -32 c12 0 24 8 21 32 c-5 -13 -11 -17 -21 -17 c-10 0 -17 4 -21 17z" fill="#3a2a1c"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#d2a178" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -106 q7 -5 13 -1" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -107 q6 -4 13 1" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -70 q9 -7 18 0" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><path class="cool drip" d="M206 70 q7 12 0 17 q-7 -5 0 -17z"/><path class="cool drip" style="animation-delay:1.2s" d="M276 76 q7 12 0 17 q-7 -5 0 -17z"/></svg>
+      </div>
+      <p class="cap bot">Both buttons recreate something you love</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>The API server is private by default and only reachable inside the VNet. Make it public behind an IP allowlist in the day-2 tfvars, then apply.</p>
+        <pre>aks_private_cluster_enabled         = false
+aks_api_server_authorized_ip_ranges = ["&lt;your-public-ip&gt;/32"]</pre>
+        <p><code>curl -s ifconfig.me</code> for the IP. Flipping private &harr; public <strong>recreates the cluster</strong>, which hands you 1.4 on a plate.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l1">
+      <div class="top"><span class="id">1.2</span><span class="fmt">nobody: / main:</span></div>
+      <p class="cap">InvalidPrivateDNSZoneMode</p>
+      <div class="txtstage">
+        <b>Me, 40 minutes into a stack trace:</b>
+        <span>&ldquo;I think I found a real bug in the Terraform&rdquo;</span><br>
+        <b class="hit">main, patched three weeks ago:</b>
+        <span class="ok">git pull</span>
+      </div>
+      <p class="cap bot">It was fixed before you started typing</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Private-only settings (<code>private_dns_zone_id</code>, <code>private_cluster_public_fqdn_enabled</code>) were passed to a public cluster. Already handled in <code>02_infrastructure/day-2/22-kubernetes.tf</code> &mdash; both are <code>null</code>/<code>false</code> when the cluster is public. Pull the latest version.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l1">
+      <div class="top"><span class="id">1.3</span><span class="fmt">bouncer</span></div>
+      <p class="cap">&ldquo;I&rsquo;m Owner on the whole subscription&rdquo;</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t13"><title id="t13">A bouncer in sunglasses with folded arms blocking a door labelled kube-apiserver, while a smaller figure waits.</title><rect x="166" y="8" width="146" height="178" rx="6" fill="#2b3040"/><rect x="176" y="18" width="126" height="168" rx="4" fill="#3c4457"/><path d="M239 18 v168" stroke="#2b3040" stroke-width="3"/><rect x="196" y="30" width="86" height="26" rx="4" fill="#11131a"/><text class="sm" x="239" y="47" text-anchor="middle" style="fill:#e8ecf5">kube-apiserver</text><circle cx="228" cy="110" r="5" fill="#d9c07a"/><rect x="120" y="96" width="9" height="92" rx="4" fill="#8d8f98"/><ellipse cx="124" cy="96" rx="9" ry="6" fill="#c8cad2"/><path d="M129 104 q34 20 46 2" fill="none" stroke="#b03a2e" stroke-width="7" stroke-linecap="round"/><g transform="translate(214,198) scale(1)"><path d="M-38 -42 L-48 -16" fill="none" stroke="#23262f" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M-48 -16 L16 -22" fill="none" stroke="#23262f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="22" cy="-24" rx="8.5" ry="8.925" fill="#8d5524"/><path d="M38 -42 L48 -16" fill="none" stroke="#23262f" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 -16 L-16 -32" fill="none" stroke="#23262f" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-22" cy="-34" rx="8.5" ry="8.925" fill="#8d5524"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#8d5524"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#6b3d16"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#23262f"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#15171d" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#15171d" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#6b3d16"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#6b3d16"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#8d5524"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#6b3d16" opacity=".45"/><path d="M-20 -97 c0 -20 8 -28 20 -28 c12 0 20 8 20 28 c-6 -8 -12 -11 -20 -11 c-8 0 -14 3 -20 11z" fill="#121212"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#6b3d16" stroke-width="2.2" stroke-linecap="round"/><rect x="-21" y="-103" width="18" height="13" rx="5" fill="#15161c"/><rect x="3" y="-103" width="18" height="13" rx="5" fill="#15161c"/><path d="M-3 -97 h6" stroke="#15161c" stroke-width="3"/><path d="M-8 -73 h16" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><circle cx="233" cy="92" r="3.4" fill="#d7d9e0"/><path d="M233 95 q4 12 -2 20" fill="none" stroke="#d7d9e0" stroke-width="2"/><g transform="translate(50,196) scale(0.72)"><path d="M-54 40 v-26 c0 -26 16 -38 54 -38 c38 0 54 12 54 38 v26z" fill="#c0552f"/><path d="M-13 -26 h26 v14 q-13 8 -26 0z" fill="#e8b98f"/><ellipse cx="0" cy="-52" rx="30" ry="33" fill="#53371f"/><path d="M-30 -52 c0 -20 12 -33 30 -33 c18 0 30 13 30 33 c-8 -10 -18 -14 -30 -14 c-12 0 -22 4 -30 14z" fill="#000000" opacity=".5"/><ellipse cx="-30" cy="-46" rx="5" ry="8" fill="#e8b98f"/><ellipse cx="30" cy="-46" rx="5" ry="8" fill="#e8b98f"/></g><text class="sm" x="50" y="194" text-anchor="middle" style="fill:#fff">you</text></svg>
+      </div>
+      <p class="cap bot">Azure RBAC: &ldquo;not on the list, mate&rdquo;</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>The cluster uses Azure RBAC for Kubernetes, where Owner means nothing. You need <strong>AKS RBAC Cluster Admin</strong> plus <strong>Cluster User</strong> to even get a kubeconfig. Add your object ID to <code>cluster_admin_user_ids</code> and apply; <code>25-role-assignments.tf</code> grants both.</p>
+        <pre>az ad signed-in-user show --query id -o tsv</pre>
+        <p>The Terraform identity is skipped on purpose: Azure already grants it, and a second assignment fails with <code>409</code>.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l1">
+      <div class="top"><span class="id">1.4</span><span class="fmt">nobody: / absolutely nobody:</span></div>
+      <p class="cap">One tfvars flip later</p>
+      <div class="txtstage">
+        <b>Nobody:</b>
+        <b>Absolutely nobody:</b><br>
+        <b class="hit">AKS, on being recreated:</b>
+        <span>&ldquo;new client IDs, who dis&rdquo;</span><br>
+        <span class="hit">ExternalSecret: Identity not found</span><br>
+        <span class="hit">Argo CD: 401 unauthorized</span>
+      </div>
+      <p class="cap bot">Every hard-coded client ID is now fiction</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Values files carry client IDs of identities created <em>with</em> the cluster. Look the new ones up, replace them in <code>03_applications/test/values</code>, push, sync <code>external-secrets</code> first, then force a retry.</p>
+        <pre><span class="c"># Key Vault CSI identity</span>
+az aks show -g &lt;rg&gt; -n aks-&lt;env&gt; \
+  --query addonProfiles.azureKeyvaultSecretsProvider.identity.clientId -o tsv
+<span class="c"># Kubelet identity (cert-manager/cluster-issuer.yaml)</span>
+az aks show -g &lt;rg&gt; -n aks-&lt;env&gt; \
+  --query identityProfile.kubeletidentity.clientId -o tsv
+<span class="c"># Workload identity</span>
+az identity show -g &lt;rg&gt; -n aks-id-&lt;env&gt; --query clientId -o tsv</pre>
+        <pre>for es in $(kubectl -n unique get externalsecret -o name); do
+  kubectl -n unique annotate $es force-sync=$(date +%s) --overwrite
+done</pre>
+        <p>Image pulls need no secret &mdash; the kubelet identity already has <code>AcrPull</code>.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l1">
+      <div class="top"><span class="id">1.5</span><span class="fmt">is this a pigeon?</span></div>
+      <p class="cap">Is this my Key Vault?</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t15"><title id="t15">A wide-eyed person pointing at a butterfly labelled hakv2test.</title><g transform="translate(84,188) scale(0.94)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#11a07a" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#ffd9b8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#ffd9b8"/><path d="M34 -42 L64 -32" fill="none" stroke="#11a07a" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 -32 L94 -40" fill="none" stroke="#ffd9b8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="-42" rx="8" ry="8.5" fill="#ffd9b8"/><rect x="102" y="-47" width="16" height="7" rx="3.5" fill="#ffd9b8"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#ffd9b8"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#e3b188"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#11a07a"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#0b7a5c" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#0b7a5c" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#e3b188"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#e3b188"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#ffd9b8"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#e3b188" opacity=".45"/><path d="M-22 -94 c-4 -26 9 -34 22 -34 c13 0 26 8 22 34 l3 34 l-9 2 l-2 -32 c-4 -11 -9 -14 -16 -14 c-7 0 -12 3 -16 14 l-2 32 l-9 -2z" fill="#5a3a22"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#e3b188" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="3.4" fill="#2b2118"/><circle cx="-9" cy="-96" r="1.5" fill="#15161c"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="3.4" fill="#2b2118"/><circle cx="9" cy="-96" r="1.5" fill="#15161c"/><path d="M-17 -110 q7 -5 14 -2" fill="none" stroke="#5a3a22" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -112 q7 -3 14 2" fill="none" stroke="#5a3a22" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0" cy="-72" rx="6" ry="8" fill="#7d3b37"/></g><g class="pulse"><path d="M232 76 q-32 -36 -47 -4 q15 17 47 4z" class="grape"/><path d="M232 76 q32 -36 47 -4 q-15 17 -47 4z" class="grape"/><path d="M232 78 q-28 26 -41 2 q17 -11 41 -2z" class="cool"/><path d="M232 78 q28 26 41 2 q-17 -11 -41 -2z" class="cool"/><rect x="229" y="60" width="6" height="36" rx="3" class="ink"/><path d="M232 60 q-7 -15 -15 -17 M232 60 q7 -15 15 -17" class="st2"/></g><rect x="184" y="132" width="96" height="26" rx="4" class="zap"/><rect x="184" y="132" width="96" height="26" rx="4" class="st2"/><text class="sm" x="232" y="149" text-anchor="middle" style="fill:#2a2206">hakv2test</text></svg>
+      </div>
+      <p class="cap bot">No. That one belongs to upstream.</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Values in <code>03_applications/test</code> come from upstream and still name that environment: <code>hakv2test</code>, <code>uqhacrtest</code>, <code>uqharedis-test-*</code>, another tenant ID. Run <code>scripts/set-env.sh</code> &mdash; it reads <code>env</code> from the day-2 tfvars and rewrites Key Vault, registry, identity, storage and Redis names; <code>--check</code> lists what still differs.</p>
+        <p>It does <strong>not</strong> touch client IDs or the tenant ID. Those are yours to set (see 1.4, and <code>az account show --query tenantId -o tsv</code>).</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="lvlwrap" data-l="l2">
+  <div class="lvl"><span class="n">02</span><h2>Bootstrap and Argo CD</h2><span class="ct">8 findings</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.1</span><span class="fmt">one line, one meme</span></div>
+      <p class="cap">helmfile: command not found</p>
+      <div class="txtstage">
+        <b>Hours lost:</b> <span class="hit">0.2</span><br>
+        <b>Dignity lost:</b> <span class="hit">all of it</span><br>
+        <b class="ok">brew install helm helmfile</b>
+      </div>
+      <p class="cap bot">The prerequisites were in the README</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <pre>brew install helm helmfile &amp;&amp; helmfile init</pre>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.2</span><span class="fmt">circular dependency</span></div>
+      <p class="cap">Helm validates the CR</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t22"><title id="t22">A loop: Helm validates the resource, the CRD is not installed yet, so the install fails.</title>
+          <g class="spin">
+            <path d="M112 100 A 48 48 0 0 1 208 100" class="st"/>
+            <path d="M208 100 A 48 48 0 0 1 112 100" class="st"/>
+            <path d="M208 100 l-9 -12 l18 0 z" class="ink"/>
+            <path d="M112 100 l9 12 l-18 0 z" class="ink"/>
+          </g>
+          <rect x="60" y="22" width="200" height="30" rx="5" class="cool"/><rect x="60" y="22" width="200" height="30" rx="5" class="st2"/>
+          <text class="sm" x="160" y="41" text-anchor="middle" style="fill:#fff">helm validates ApplicationSet</text>
+          <rect x="38" y="150" width="244" height="30" rx="5" class="hot"/><rect x="38" y="150" width="244" height="30" rx="5" class="st2"/>
+          <text class="sm" x="160" y="169" text-anchor="middle" style="fill:#fff">no matches for kind "ExternalSecret"</text>
+          <text class="sm" x="160" y="104" text-anchor="middle">empty</text>
+          <text class="sm" x="160" y="117" text-anchor="middle">cluster</text>
+        </svg>
+      </div>
+      <p class="cap bot">The CRD arrives in the install it just blocked</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Already handled in <code>argo-bootstrap.yaml.gotmpl</code>: a presync hook applies the External Secrets CRDs at the version from <code>apps/system/external-secrets.yaml</code>, and both releases set <code>disableValidationOnInstall</code>. Pull the latest and rerun.</p>
+        <pre>helmfile apply -e test -f argo-bootstrap.yaml.gotmpl</pre>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.3</span><span class="fmt">pointing at each other</span></div>
+      <p class="cap">&ldquo;That field is mine&rdquo;</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t23"><title id="t23">Two engineers pointing at each other over the same field, with a conflict spark between them.</title><rect x="6" y="10" width="86" height="24" rx="5" fill="#6c3fd8"/><text class="sm" x="49" y="26" text-anchor="middle" style="fill:#fff">helm 4</text><rect x="178" y="10" width="136" height="24" rx="5" fill="#e0552f"/><text class="sm" x="246" y="26" text-anchor="middle" style="fill:#fff">argocd-controller</text><g transform="translate(42,200) scale(0.98)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#6c3fd8" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M34 -42 L64 -32" fill="none" stroke="#6c3fd8" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 -32 L94 -40" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="100" cy="-42" rx="8" ry="8.5" fill="#c98c5e"/><rect x="102" y="-47" width="16" height="7" rx="3.5" fill="#c98c5e"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#c98c5e"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#a36d44"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#6c3fd8"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#51299f" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#51299f" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#c98c5e"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#a36d44" opacity=".45"/><circle cx="0" cy="-124" r="10" fill="#2b2118"/><path d="M-21 -95 c-3 -24 9 -32 21 -32 c12 0 24 8 21 32 c-5 -13 -11 -17 -21 -17 c-10 0 -17 4 -21 17z" fill="#2b2118"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#a36d44" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -105 q7 -3 13 0" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -110 q7 -4 14 1" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -73 q10 6 17 -3" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><g transform="translate(278,200) scale(0.98)"><path d="M36 -44 L46 -10" fill="none" stroke="#e0552f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 -10 L45 14" fill="none" stroke="#f0c49f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="22" rx="8.5" ry="8.925" fill="#f0c49f"/><path d="M-34 -42 L-64 -32" fill="none" stroke="#e0552f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-64 -32 L-94 -40" fill="none" stroke="#f0c49f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-100" cy="-42" rx="8" ry="8.5" fill="#f0c49f"/><rect x="-118" y="-47" width="16" height="7" rx="3.5" fill="#f0c49f"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#f0c49f"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#d2a178"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#e0552f"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#b43d1e" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#b43d1e" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#d2a178"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#d2a178"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#f0c49f"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#d2a178" opacity=".45"/><path d="M-20 -97 c0 -20 8 -28 20 -28 c12 0 20 8 20 28 c-6 -8 -12 -11 -20 -11 c-8 0 -14 3 -20 11z" fill="#8a5a2b"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#d2a178" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -105 q7 -3 13 0" fill="none" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -110 q7 -4 14 1" fill="none" stroke="#8a5a2b" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -73 q10 6 17 -3" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><g class="pulse"><path d="M160 134 l11 20 l-15 4 l13 22 l-24 -18 l14 -5z" class="zap"/></g><text class="sm" x="160" y="104" text-anchor="middle">server-side apply</text><rect x="134" y="176" width="52" height="20" rx="4" fill="#121318"/><text class="sm" x="160" y="190" text-anchor="middle" style="fill:#fff">spec.*</text></svg>
+      </div>
+      <p class="cap bot">Argo CD manages itself. Helm 4 refuses to argue.</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <pre>helmfile apply -e test -f argo-bootstrap.yaml.gotmpl \
+  --args="--force-conflicts"</pre>
+        <p>If a pre-upgrade hook times out after a dropped connection, add <code>--timeout 10m</code>.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.4</span><span class="fmt">always has been</span></div>
+      <p class="cap">Wait, it&rsquo;s all rendering from upstream?</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t24"><title id="t24">Two astronauts in orbit looking at a planet labelled Unique-AG slash hello-azure-v2.</title><circle cx="34" cy="26" r="2" class="ink"/><circle cx="92" cy="14" r="1.6" class="ink"/><circle cx="298" cy="34" r="2" class="ink"/><circle cx="256" cy="18" r="1.5" class="ink"/><circle cx="16" cy="78" r="1.5" class="ink"/><circle cx="188" cy="24" r="1.5" class="ink"/><circle cx="166" cy="232" r="110" fill="#2f6bff"/><path d="M80 176 q44 -18 92 -6 M96 200 q56 -14 104 2" fill="none" stroke="#9fc0ff" stroke-width="5" stroke-linecap="round" opacity=".7"/><rect x="8" y="44" width="152" height="24" rx="5" fill="#1b3f9c"/><text class="sm" x="84" y="60" text-anchor="middle" style="fill:#eaf1ff">Unique-AG/hello-azure-v2</text><g transform="translate(86,190) scale(0.74)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#e7ebf3" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#e8b98f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#e8b98f"/><path d="M36 -44 L46 -10" fill="none" stroke="#e7ebf3" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 -10 L45 14" fill="none" stroke="#e8b98f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="22" rx="8.5" ry="8.925" fill="#e8b98f"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#e8b98f"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#c89468"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#e7ebf3"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#b9c2d4" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#b9c2d4" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#c89468"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#c89468"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#e8b98f"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#c89468" opacity=".45"/><path d="M-20 -97 c0 -20 8 -28 20 -28 c12 0 20 8 20 28 c-6 -8 -12 -11 -20 -11 c-8 0 -14 3 -20 11z" fill="#3a2a1c"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#c89468" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="3.4" fill="#2b2118"/><circle cx="-9" cy="-96" r="1.5" fill="#15161c"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="3.4" fill="#2b2118"/><circle cx="9" cy="-96" r="1.5" fill="#15161c"/><path d="M-17 -110 q7 -5 14 -2" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -112 q7 -3 14 2" fill="none" stroke="#3a2a1c" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0" cy="-72" rx="6" ry="8" fill="#7d3b37"/></g><circle cx="86" cy="126" r="33" fill="#bcd9ff" opacity=".24"/><circle cx="86" cy="126" r="33" fill="none" stroke="#eef2f9" stroke-width="4"/><path d="M66 110 q10 -12 24 -12" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><g transform="translate(246,200) scale(0.68)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#e7ebf3" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#8d5524" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#8d5524"/><path d="M36 -44 L46 -10" fill="none" stroke="#e7ebf3" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 -10 L45 14" fill="none" stroke="#8d5524" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="22" rx="8.5" ry="8.925" fill="#8d5524"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#8d5524"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#6b3d16"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#e7ebf3"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#b9c2d4" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#b9c2d4" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#6b3d16"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#6b3d16"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#8d5524"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#6b3d16" opacity=".45"/><path d="M-20 -97 c0 -20 8 -28 20 -28 c12 0 20 8 20 28 c-6 -8 -12 -11 -20 -11 c-8 0 -14 3 -20 11z" fill="#141414"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#6b3d16" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -105 q7 -3 13 0" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -110 q7 -4 14 1" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -73 q10 6 17 -3" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><circle cx="246" cy="142" r="30" fill="#bcd9ff" opacity=".24"/><circle cx="246" cy="142" r="30" fill="none" stroke="#eef2f9" stroke-width="4"/><path d="M228 128 q9 -11 22 -11" fill="none" stroke="#ffffff" stroke-width="3" opacity=".75"/><text class="sm" x="246" y="86" text-anchor="middle">always has been</text></svg>
+      </div>
+      <p class="cap bot">Your fork was never in the ApplicationSets</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>They were applied with the upstream repo URL, so apps render values from upstream: <code>uqhacrtest</code> images, the upstream Argo CD domain. Check, then re-apply them from your fork.</p>
+        <pre>kubectl -n unique get applications -o custom-columns=\
+'NAME:.metadata.name,REPO:.spec.sources[0].repoURL'
+
+helmfile apply -e test -f argo-bootstrap.yaml.gotmpl -l name=argo-appsets</pre>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.5</span><span class="fmt">password manager</span></div>
+      <p class="cap">How to log in to Argo CD</p>
+      <div class="txtstage">
+        <b>Enterprise SSO:</b> <span class="hit">broken</span><br>
+        <b>admin account:</b> <span class="hit">disabled by argoAuth</span><br>
+        <b class="ok">base64 -d:</b> <span class="ok">never let anyone down</span>
+      </div>
+      <p class="cap bot">The initial admin secret abides</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <pre>kubectl -n unique get secret argocd-initial-admin-secret \
+  -o jsonpath='{.data.password}' | base64 -d</pre>
+        <p>Login mode comes from <code>argoAuth</code> in the bootstrap and the matching <code>argo-auth-&lt;mode&gt;.yaml</code>. &ldquo;Argo CD login mode&rdquo; in <code>03_applications/README.md</code> covers getting back in when OIDC breaks.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.6</span><span class="fmt">gone too soon</span></div>
+      <p class="cap">In loving memory of your kubectl edit</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t26"><title id="t26">A gravestone for a kubectl edit that lived one minute, with a self-heal cloud above.</title>
+          <path d="M106 170 V96 a54 54 0 0 1 108 0 v74z" class="crd"/>
+          <path d="M106 170 V96 a54 54 0 0 1 108 0 v74z" class="st"/>
+          <text class="sm" x="160" y="86" text-anchor="middle">R.I.P.</text>
+          <text class="sm" x="160" y="108" text-anchor="middle">kubectl edit</text>
+          <text class="sm" x="160" y="126" text-anchor="middle">14:32 - 14:33</text>
+          <text class="sm" x="160" y="148" text-anchor="middle">&ldquo;it worked&rdquo;</text>
+          <path d="M0 172 h320" class="st"/>
+          <path d="M40 172 q6 -16 14 -18 M54 154 q10 4 10 18" class="st2"/>
+          <circle cx="268" cy="160" r="6" class="hot"/><path d="M268 166 v8" class="st2"/>
+          <g class="pulse"><ellipse cx="248" cy="46" rx="44" ry="22" class="mint"/>
+          <text class="sm" x="248" y="50" text-anchor="middle" style="fill:#fff">selfHeal</text></g>
+        </svg>
+      </div>
+      <p class="cap bot">Git state came back in 30 seconds</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Apps with self-heal put live state back to Git, and Argo CD always renders from your fork&rsquo;s <code>main</code> on GitHub &mdash; never your local checkout. Change the values file and push. Keep <code>kubectl</code> for things outside Git: restarts, deleting stuck resources.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.7</span><span class="fmt">waiting skeleton</span></div>
+      <p class="cap">Me, waiting for my push to deploy</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t27"><title id="t27">A skeleton slumped on a bench under a sign reading autoSync false.</title><rect x="18" y="20" width="132" height="34" rx="5" class="zap"/><rect x="18" y="20" width="132" height="34" rx="5" class="st2"/><text class="sm" x="84" y="41" text-anchor="middle" style="fill:#2a2206">autoSync: false</text><text class="sm" x="84" y="150" text-anchor="middle">still OutOfSync</text><rect x="168" y="126" width="140" height="11" rx="4" fill="#7a5b3a"/><rect x="168" y="104" width="140" height="9" rx="4" fill="#8c6a45"/><rect x="176" y="137" width="10" height="46" rx="3" fill="#5f462c"/><rect x="290" y="137" width="10" height="46" rx="3" fill="#5f462c"/><g fill="#eceadf" stroke="#b9b5a4" stroke-width="1.6"><path d="M238 36 c15 0 26 12 26 27 c0 10 -5 16 -5 22 c0 5 -4 8 -9 8 h-24 c-5 0 -9 -3 -9 -8 c0 -6 -5 -12 -5 -22 c0 -15 11 -27 26 -27z"/><rect x="228" y="92" width="20" height="9" rx="3"/><rect x="232" y="101" width="12" height="7" rx="2"/><path d="M214 112 q24 -8 48 0 q-2 8 -24 8 q-22 0 -24 -8z"/><path d="M216 124 q22 -7 44 0 M218 134 q20 -6 40 0" fill="none"/><rect x="234" y="112" width="8" height="30" rx="3"/><path d="M214 114 q-14 14 -10 34 q2 10 10 12" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M262 114 q14 14 10 34 q-2 10 -10 12" fill="none" stroke-width="7" stroke-linecap="round"/><path d="M224 142 v-4 M228 146 l-12 36 M248 146 l12 36" fill="none" stroke-width="8" stroke-linecap="round"/></g><ellipse cx="229" cy="58" rx="7" ry="8.5" fill="#2b2b2b"/><ellipse cx="247" cy="58" rx="7" ry="8.5" fill="#2b2b2b"/><path d="M238 66 l-5 9 h10z" fill="#2b2b2b"/><path d="M228 84 h20 M232 80 v8 M238 80 v8 M244 80 v8" stroke="#b9b5a4" stroke-width="1.6"/><path d="M60 168 q16 -12 32 0 q-16 7 -32 0z" fill="none" class="st2"/></svg>
+      </div>
+      <p class="cap bot">A push only marks it OutOfSync</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Most apps have <code>autoSync: false</code>. Sync the app in the UI after every push, then check what is still pending.</p>
+        <pre>kubectl -n unique get applications \
+  -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status | grep OutOfSync</pre>
+        <ul>
+          <li>Sync says success, nothing changed &mdash; on apps with a migration hook the first sync ran only the hook. Sync again, confirm <code>Synced</code>.</li>
+          <li>Stuck on &ldquo;waiting for completion of hook&rdquo; &mdash; Sync status &rarr; Terminate, then sync again.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l2">
+      <div class="top"><span class="id">2.8</span><span class="fmt">started too early</span></div>
+      <p class="cap">You can&rsquo;t use routes without gateway.networking.k8s.io CRDs installed</p>
+      <div class="txtstage">
+        <b>backend-service-chat:</b> <span>renders HTTPRoutes</span><br>
+        <b>aks-extensions:</b> <span class="hit">still installing the CRDs</span><br>
+        <b class="ok">you:</b> <span class="ok">clicked &ldquo;Sync all&rdquo;</span>
+      </div>
+      <p class="cap bot">Refresh, sync again, in wave order this time</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>On a new cluster never use &ldquo;Sync all&rdquo;. Go in wave order: system apps &rarr; cert-manager, kong, rabbitmq-operator &rarr; zitadel &rarr; rabbitmq, qdrant, reflector &rarr; backend services &rarr; web apps.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="lvlwrap" data-l="l3">
+  <div class="lvl"><span class="n">03</span><h2>Images and registry</h2><span class="ct">2 findings</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l3">
+      <div class="top"><span class="id">3.1</span><span class="fmt">expanding brain</span></div>
+      <p class="cap">Four ways to earn an ImagePullBackOff</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 212" role="img" aria-labelledby="t31"><title id="t31">Expanding brain: four escalating causes of ImagePullBackOff.</title>
+          <g><circle cx="38" cy="26" r="15" class="ink" style="opacity:.55"/>
+          <text class="sm" x="68" y="24">image never mirrored</text>
+          <text class="sm" x="68" y="38">mirror-registry.sh</text></g>
+          <g><circle cx="38" cy="78" r="18" class="cool"/><circle cx="30" cy="70" r="8" class="cool"/><circle cx="48" cy="70" r="8" class="cool"/>
+          <text class="sm" x="68" y="74">values ask for 3.13.7,</text>
+          <text class="sm" x="68" y="88">the mirror list has 4.1.3</text></g>
+          <g><circle cx="38" cy="132" r="20" class="grape"/><circle cx="26" cy="120" r="10" class="grape"/><circle cx="50" cy="120" r="10" class="grape"/><circle cx="38" cy="114" r="9" class="grape"/>
+          <text class="sm" x="68" y="126">image set under the wrong key,</text>
+          <text class="sm" x="68" y="140">so Docker Hub wins</text></g>
+          <g class="pulse"><circle cx="38" cy="186" r="22" class="hot"/><circle cx="22" cy="172" r="11" class="hot"/><circle cx="54" cy="172" r="11" class="hot"/><circle cx="38" cy="164" r="11" class="hot"/><circle cx="16" cy="192" r="8" class="hot"/><circle cx="60" cy="192" r="8" class="hot"/>
+          <text class="sm" x="68" y="180">duplicate YAML keys:</text>
+          <text class="sm" x="68" y="194">last one silently wins</text></g>
+        </svg>
+      </div>
+      <p class="cap bot">cert-manager v1.12.2 images on a 1.17.2 chart</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <ul>
+          <li>Not mirrored &rarr; <code>./mirroring/mirror-registry.sh mirroring/test/io.docker.yaml</code></li>
+          <li>Make the mirror list match the values &mdash; qdrant&rsquo;s <code>-unprivileged</code> tag, RabbitMQ&rsquo;s version, cert-manager&rsquo;s chart. The lists now carry &ldquo;must match&rdquo; comments.</li>
+          <li>Kong&rsquo;s controller image belongs under <code>ingressController.image</code>.</li>
+          <li><code>cert-manager.yaml</code> defined <code>webhook:</code> and <code>cainjector:</code> twice; YAML kept the last and dropped the image settings.</li>
+        </ul>
+        <pre>kubectl -n unique get pods -o jsonpath=\
+'{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
+  | sort -u | grep -v "uqhacr&lt;env&gt;"</pre>
+        <p>After mirroring, delete the pod so it pulls now instead of waiting out the back-off.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l3">
+      <div class="top"><span class="id">3.2</span><span class="fmt">it was never exported</span></div>
+      <p class="cap">401 from uniquecr.azurecr.io</p>
+      <div class="txtstage">
+        <b>You:</b> <span>typed the password carefully</span><br>
+        <b>Your shell:</b> <span class="ok">SRC_PASS is set</span><br>
+        <b class="hit">The script, a child process:</b> <span class="hit">SRC_PASS is not</span>
+      </div>
+      <p class="cap bot">read is not export</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <pre>read -r "SRC_USER?uniquecr username: "
+read -rs "SRC_PASS?uniquecr password: "; echo
+export SRC_USER SRC_PASS
+./mirroring/mirror-registry.sh mirroring/test/app.unique.yaml</pre>
+        <p>That is zsh. In bash use <code>read -r -p "…" VAR</code> &mdash; zsh&rsquo;s <code>read -p</code> means something else entirely.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="lvlwrap" data-l="l4">
+  <div class="lvl"><span class="n">04</span><h2>TLS and DNS</h2><span class="ct">1 finding, 3 ways to lose</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l4">
+      <div class="top"><span class="id">4.1</span><span class="fmt">this is fine</span></div>
+      <p class="cap">cert-manager, calmly retrying DNS-01</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t41"><title id="t41">A calm person holding a mug at a desk while the room burns and a banner reads NXDOMAIN.</title><rect x="0" y="150" width="320" height="50" fill="#1b1118" opacity=".14"/><g class="flicker"><path d="M16 166 q-8 -40 14 -54 q-2 20 11 25 q9 -16 2 -34 q29 25 20 63z" fill="#ff5a2e"/><path d="M22 166 q-4 -24 10 -33 q-1 12 6 15 q5 -10 1 -20 q17 15 11 38z" fill="#ffc531"/><path d="M292 166 q-9 -44 15 -59 q-2 22 11 28 q7 -18 0 -36 q27 29 18 67z" fill="#ff5a2e"/><path d="M118 164 q-6 -26 9 -35 q-1 14 8 17 q6 -11 1 -23 q19 17 13 41z" fill="#ffb01f"/></g><g transform="translate(158,178) scale(0.88)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#d8a13f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#e8b98f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#e8b98f"/><path d="M34 -42 L50 -14" fill="none" stroke="#d8a13f" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 -14 L20 -22" fill="none" stroke="#e8b98f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="12" cy="-24" rx="7.5" ry="7.875" fill="#e8b98f"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#e8b98f"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#c89468"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#d8a13f"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#ab7a26" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#ab7a26" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#c89468"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#c89468"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#e8b98f"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#c89468" opacity=".45"/><path d="M-21 -95 c-3 -24 9 -32 21 -32 c12 0 24 8 21 32 c-5 -13 -11 -17 -21 -17 c-10 0 -17 4 -21 17z" fill="#46301d"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#c89468" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -106 q7 -3 13 0" fill="none" stroke="#46301d" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -106 q7 -3 13 0" fill="none" stroke="#46301d" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -75 q9 7 18 0" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><rect x="160" y="140" width="20" height="18" rx="3" fill="#f3f1ea"/><path d="M180 145 q10 4 0 9" fill="none" stroke="#f3f1ea" stroke-width="3"/><rect x="0" y="166" width="320" height="12" rx="3" fill="#8c6a45"/><rect x="0" y="178" width="320" height="22" fill="#6f5235"/><rect x="160" y="18" width="152" height="30" rx="5" fill="#e2503a"/><text class="sm" x="236" y="37" text-anchor="middle" style="fill:#fff">dig NS &lt;domain&gt; NXDOMAIN</text></svg>
+      </div>
+      <p class="cap bot">The zone was never delegated</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Certificates sit at <code>READY=False</code>, orders go <code>invalid</code>, <code>kong-gateway</code> cannot mount <code>kong-gateway-proxy-cert</code> and <code>kong-controller</code> crash-loops behind it. Three separate causes do this:</p>
+        <ul>
+          <li><strong>Zone not delegated</strong> &mdash; add an <code>external_delegations</code> entry in <code>Unique-AG/infrastructure</code> (<code>providers/azure/unique-ag/legacy/root/00-unique.dev.yaml</code>) with the zone&rsquo;s name servers.</li>
+          <li><strong>Wrong identity or subscription in the ClusterIssuer</strong> &mdash; <code>cluster-issuer.yaml</code> needs your subscription ID and the <strong>kubelet</strong> identity&rsquo;s client ID.</li>
+          <li><strong>Name servers don&rsquo;t match the zone</strong> &mdash; <code>--dns01-recursive-nameservers</code> must be the zone&rsquo;s own NS set.</li>
+        </ul>
+        <pre>az network dns zone show -g &lt;rg&gt; -n &lt;domain&gt; --query nameServers
+cmctl renew --all -n unique   <span class="c"># don't wait for the retry</span></pre>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="lvlwrap" data-l="l5">
+  <div class="lvl"><span class="n">05</span><h2>Zitadel and login</h2><span class="ct">3 findings</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l5">
+      <div class="top"><span class="id">5.1</span><span class="fmt">arrived early</span></div>
+      <p class="cap">zitadel-init, sprinting into an empty room</p>
+      <div class="txtstage">
+        <b>init job:</b> <span>mounts its database secret</span><br>
+        <b class="hit">the secret:</b> <span class="hit">does not exist yet</span><br>
+        <b class="hit">the secret name:</b> <span class="hit">upstream's psql-&lt;id&gt;-*</span><br>
+        <b class="ok">PreSync, weight -1:</b> <span class="ok">fine, I'll go first</span>
+      </div>
+      <p class="cap bot">CrashLoopBackOff is just enthusiasm</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p><code>zitadel/zitadel-extra-manifests.yaml</code> referenced upstream&rsquo;s PostgreSQL server &mdash; use your server&rsquo;s name from Terraform. And the ExternalSecret plus the <code>zitadel-certs</code> Secret are PreSync hooks at weight <code>-1</code>, so they land before the job runs.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l5">
+      <div class="top"><span class="id">5.2</span><span class="fmt">the four-panel plan</span></div>
+      <p class="cap">The PAT plan</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t52"><title id="t52">A four panel plan: create the service user, grant the instance role, open the role dialog, and find only ORG roles listed.</title><rect x="4" y="4" width="154" height="92" rx="4" class="crd"/><rect x="4" y="4" width="154" height="92" rx="4" class="st2"/><g transform="translate(36,96) scale(0.36)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#2f6bff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M36 -44 L46 -10" fill="none" stroke="#2f6bff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 -10 L45 14" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="22" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#c98c5e"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#a36d44"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#2f6bff"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#2250c2" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#2250c2" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#c98c5e"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#a36d44" opacity=".45"/><circle cx="0" cy="-124" r="10" fill="#2b2118"/><path d="M-21 -95 c-3 -24 9 -32 21 -32 c12 0 24 8 21 32 c-5 -13 -11 -17 -21 -17 c-10 0 -17 4 -21 17z" fill="#2b2118"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#a36d44" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -106 q7 -3 13 0" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -106 q7 -3 13 0" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -75 q9 7 18 0" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><text class="sm" x="62" y="30">create a</text><text class="sm" x="62" y="44">Zitadel</text><text class="sm" x="62" y="58">service user</text><text class="sm" x="64" y="82" style="fill:var(--ink-2)">step 1</text><rect x="162" y="4" width="154" height="92" rx="4" class="crd"/><rect x="162" y="4" width="154" height="92" rx="4" class="st2"/><g transform="translate(194,96) scale(0.36)"><path d="M-36 -44 L-46 -10" fill="none" stroke="#00a97a" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-46 -10 L-45 14" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-45" cy="22" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M36 -44 L46 -10" fill="none" stroke="#00a97a" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M46 -10 L45 14" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="45" cy="22" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#c98c5e"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#a36d44"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#00a97a"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#07805f" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#07805f" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#c98c5e"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#a36d44" opacity=".45"/><circle cx="0" cy="-124" r="10" fill="#2b2118"/><path d="M-21 -95 c-3 -24 9 -32 21 -32 c12 0 24 8 21 32 c-5 -13 -11 -17 -21 -17 c-10 0 -17 4 -21 17z" fill="#2b2118"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#a36d44" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -105 q7 -3 13 0" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -110 q7 -4 14 1" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -73 q10 6 17 -3" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g><text class="sm" x="220" y="30">grant the</text><text class="sm" x="220" y="44">INSTANCE role</text><text class="sm" x="220" y="58">IAM_OWNER</text><text class="sm" x="222" y="82" style="fill:var(--ink-2)">step 2</text><rect x="4" y="100" width="154" height="96" rx="4" class="crd"/><rect x="4" y="100" width="154" height="96" rx="4" class="st2"/><rect x="18" y="114" width="126" height="68" rx="4" class="pap"/><rect x="18" y="114" width="126" height="68" rx="4" class="st2"/><path d="M18 128 h126" class="st2"/><text class="sm" x="28" y="126">add role</text><text class="sm" x="28" y="146">ORG_OWNER</text><text class="sm" x="28" y="160">ORG_USER_MANAGER</text><text class="sm" x="28" y="174">ORG_...</text><rect x="162" y="100" width="154" height="96" rx="4" fill="#e2503a"/><rect x="162" y="100" width="154" height="96" rx="4" class="st2"/><g transform="translate(206,196) scale(0.54)"><path d="M-36 -42 L-56 -18" fill="none" stroke="#2f6bff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-56 -18 L-30 -62" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-26" cy="-68" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M36 -42 L56 -18" fill="none" stroke="#2f6bff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 -18 L30 -62" fill="none" stroke="#c98c5e" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="26" cy="-68" rx="8.5" ry="8.925" fill="#c98c5e"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#c98c5e"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#a36d44"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#2f6bff"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#2250c2" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#2250c2" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#a36d44"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#c98c5e"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#a36d44" opacity=".45"/><circle cx="0" cy="-124" r="10" fill="#2b2118"/><path d="M-21 -95 c-3 -24 9 -32 21 -32 c12 0 24 8 21 32 c-5 -13 -11 -17 -21 -17 c-10 0 -17 4 -21 17z" fill="#2b2118"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#a36d44" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="3.4" fill="#2b2118"/><circle cx="-9" cy="-96" r="1.5" fill="#15161c"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="3.4" fill="#2b2118"/><circle cx="9" cy="-96" r="1.5" fill="#15161c"/><path d="M-17 -110 q7 -5 14 -2" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -112 q7 -3 14 2" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="0" cy="-72" rx="6" ry="8" fill="#7d3b37"/></g><text class="sm" x="266" y="134" text-anchor="middle" style="fill:#fff">only ORG_*</text><text class="sm" x="266" y="150" text-anchor="middle" style="fill:#fff">roles listed</text></svg>
+      </div>
+      <p class="cap bot">Panel 3 is where the afternoon goes</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>scope-management needs the PAT of a service user holding the <strong>instance</strong> role IAM&nbsp;Owner, stored in Key Vault as <code>manual-zitadel-scope-mgmt-pat</code>. Terraform only creates a placeholder, and a PAT from an earlier Zitadel install is dead after a reinstall. Step by step, including the ORG_*-only dialog pitfall: <code>tools/bruno/zitadel-setup/README.md</code>.</p>
+        <p>Symptoms when it is missing: scope-management will not start or returns <code>UNAUTHENTICATED</code>, and the chat data migration fails because scope-management is unreachable.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l5">
+      <div class="top"><span class="id">5.3</span><span class="fmt">spot the difference</span></div>
+      <p class="cap">Find the difference between these two IDs</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t53"><title id="t53">A puzzled person shrugging at two near-identical ID cards, one organization ID and one instance ID.</title><rect x="10" y="22" width="136" height="84" rx="6" class="crd"/><rect x="10" y="22" width="136" height="84" rx="6" class="st2"/><text class="sm" x="78" y="50" text-anchor="middle">284736...</text><text class="sm" x="78" y="68" text-anchor="middle">...9102</text><text class="sm" x="78" y="92" text-anchor="middle" style="fill:var(--mint)">org ID</text><rect x="174" y="22" width="136" height="84" rx="6" class="crd"/><rect x="174" y="22" width="136" height="84" rx="6" class="st2"/><text class="sm" x="242" y="50" text-anchor="middle">284736...</text><text class="sm" x="242" y="68" text-anchor="middle">...9103</text><text class="sm" x="242" y="92" text-anchor="middle" style="fill:var(--hot)">instance ID</text><text class="sm" x="160" y="126" text-anchor="middle">&ldquo;they&rsquo;re the same ID&rdquo;</text><g transform="translate(160,206) scale(0.56)"><path d="M-36 -40 L-56 -20" fill="none" stroke="#2f6bff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-56 -20 L-62 -44" fill="none" stroke="#f0c49f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="-64" cy="-50" rx="8.5" ry="8.925" fill="#f0c49f"/><path d="M36 -40 L56 -20" fill="none" stroke="#2f6bff" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M56 -20 L62 -44" fill="none" stroke="#f0c49f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="64" cy="-50" rx="8.5" ry="8.925" fill="#f0c49f"/><path d="M-11 -60 h22 v17 q-11 9 -22 0z" fill="#f0c49f"/><path d="M-11 -50 q11 10 22 0 v-7 q-11 9 -22 0z" fill="#d2a178"/><path d="M-44 24 v-42 c0 -22 10 -30 26 -34 l18 -5 l18 5 c16 4 26 12 26 34 v42 z" fill="#2f6bff"/><path d="M0 -56 l18 5 c16 4 26 12 26 34 v41 h-16 v-41 c0 -16 -12 -26 -28 -31z" fill="#2250c2" opacity=".55"/><path d="M-13 -58 L0 -44 L13 -58" fill="none" stroke="#2250c2" stroke-width="3.2" stroke-linejoin="round"/><ellipse cx="-19" cy="-90" rx="4.5" ry="7.5" fill="#d2a178"/><ellipse cx="19" cy="-90" rx="4.5" ry="7.5" fill="#d2a178"/><path d="M-19 -92 c0 -17 8 -27 19 -27 c11 0 19 10 19 27 c0 21 -8 33 -19 35 c-11 -2 -19 -14 -19 -35z" fill="#f0c49f"/><path d="M19 -92 c0 21 -8 33 -19 35 c6 -8 10 -20 10 -35z" fill="#d2a178" opacity=".45"/><path d="M-22 -94 c-4 -26 9 -34 22 -34 c13 0 26 8 22 34 l3 34 l-9 2 l-2 -32 c-4 -11 -9 -14 -16 -14 c-7 0 -12 3 -16 14 l-2 32 l-9 -2z" fill="#2b2118"/><path d="M0 -92 q5 11 -3 12" fill="none" stroke="#d2a178" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="-9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="-9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="-7.8" cy="-97.2" r="1.1" fill="#ffffff"/><ellipse cx="9" cy="-96" rx="6.2" ry="4.4" fill="#ffffff"/><circle cx="9" cy="-96" r="2.9" fill="#2b2118"/><circle cx="10.2" cy="-97.2" r="1.1" fill="#ffffff"/><path d="M-16 -106 q7 -5 13 -1" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M3 -107 q6 -4 13 1" fill="none" stroke="#2b2118" stroke-width="2.6" stroke-linecap="round"/><path d="M-9 -70 q9 -7 18 0" fill="none" stroke="#8a4a44" stroke-width="2.8" stroke-linecap="round"/></g></svg>
+      </div>
+      <p class="cap bot">They are not. One of them breaks every role.</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <ul>
+          <li><code>ZITADEL_ROOT_ORG_ID</code> must be an <strong>organization</strong> ID. The Default settings page shows the <em>instance</em> ID, which looks almost the same and is wrong here.</li>
+          <li><code>ZITADEL_PROJECT_ID</code> goes to web apps, backend services, assistants-core and Kong&rsquo;s <code>zitadel_project_id</code>. Kong checks roles against it; a wrong ID means no roles at all.</li>
+          <li><code>ZITADEL_ORG_ID</code> in <code>web-apps/_all.yaml</code> takes one org and restricts login to it; <code>""</code> allows any org.</li>
+        </ul>
+        <pre>GET /admin/v1/orgs/_search
+GET /admin/v1/instances/me</pre>
+        <p>Keep the PAT in Bruno&rsquo;s secret <code>pat</code> variable &mdash; ordinary variables are plain text in <code>.bru</code> files and end up in Git.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="lvlwrap" data-l="l6">
+  <div class="lvl"><span class="n">06</span><h2>Platform services</h2><span class="ct">2 findings</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l6">
+      <div class="top"><span class="id">6.1</span><span class="fmt">nobody home</span></div>
+      <p class="cap">ECONNREFUSED 5672</p>
+      <div class="stage">
+        <svg viewBox="0 0 320 200" role="img" aria-labelledby="t61"><title id="t61">An open doorway labelled port 5672 with an empty room behind it and a tumbleweed.</title>
+          <rect x="88" y="20" width="144" height="150" rx="6" class="crd"/><rect x="88" y="20" width="144" height="150" rx="6" class="st"/>
+          <rect x="104" y="40" width="112" height="130" class="ink" style="opacity:.82"/>
+          <text class="sm" x="160" y="104" text-anchor="middle" style="fill:var(--paper)">no endpoints</text>
+          <rect x="70" y="170" width="180" height="8" rx="3" class="ink"/>
+          <rect x="94" y="0" width="132" height="22" rx="4" class="mint"/><rect x="94" y="0" width="132" height="22" rx="4" class="st2"/>
+          <text class="sm" x="160" y="15" text-anchor="middle" style="fill:#fff">svc/rabbitmq :5672</text>
+          <g class="tumble"><circle cx="20" cy="158" r="11" class="st2"/><path d="M12 152 l16 12 M28 152 l-16 12" class="st2"/></g>
+        </svg>
+      </div>
+      <p class="cap bot">The Service resolved. Nothing was behind it.</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>The address exists but no RabbitMQ pod is running &mdash; here an <code>ImagePullBackOff</code> from a version mismatch (3.1).</p>
+        <pre>kubectl -n unique get pods | grep rabbitmq</pre>
+        <p>Services reconnect on their own once RabbitMQ is ready. Re-sync <code>backend-service-chat</code> if its migration already failed.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l6">
+      <div class="top"><span class="id">6.2</span><span class="fmt">field is immutable</span></div>
+      <p class="cap">sbx-storage PVC, Pending forever</p>
+      <div class="txtstage">
+        <b>You:</b> <span>fixed the storage account in Git</span><br>
+        <b>Argo CD:</b> <span class="hit">field is immutable</span><br>
+        <b>You:</b> <span>sync. sync again. sync harder.</span><br>
+        <b class="ok">The StorageClass:</b> <span class="ok">still says uqhastoragetest</span>
+      </div>
+      <p class="cap bot">You cannot patch it. You can only outlive it.</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <p>Safe while no volume uses it. Check <code>uqhastorage&lt;env&gt;</code> exists and the cluster identity has Storage Account Contributor on it, then:</p>
+        <pre>kubectl delete storageclass sbx-backup-azurefile
+kubectl -n sbx delete pvc sbx-backup-shared
+<span class="c"># sync sbx-storage: it recreates both, Azure Files creates the share</span></pre>
+        <p>Same move for any immutable field holding an env-specific value: fix it in Git, delete the object, sync.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="lvlwrap" data-l="l7">
+  <div class="lvl"><span class="n">07</span><h2>Applications</h2><span class="ct">2 findings</span></div>
+  <div class="feed">
+
+    <article class="meme" data-l="l7">
+      <div class="top"><span class="id">7.1</span><span class="fmt">one env var</span></div>
+      <p class="cap">Half the Admin Settings menu is missing</p>
+      <div class="txtstage">
+        <b>Theme Editor:</b> <span class="hit">gone</span><br>
+        <b>Banner Notification:</b> <span class="hit">gone</span><br>
+        <b>SCIM Keys:</b> <span class="hit">gone</span><br>
+        <b class="ok">THEME_APP_URL:</b> <span class="ok">never set</span>
+      </div>
+      <p class="cap bot">The generic web-app chart does not derive it</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <ul>
+          <li>Theme Editor, Banner Notification, SCIM Keys &rarr; <code>THEME_APP_URL: https://&lt;domain&gt;/theme</code> in <code>web-apps/_all.yaml</code>.</li>
+          <li>Feature Flags &rarr; the above plus <code>FEATURE_FLAG_ENABLE_FEATURE_FLAG_MANAGEMENT_UN_18150: "true"</code> in <code>test/values/_flags.yaml</code>.</li>
+          <li>&ldquo;Access Management&rdquo; instead of &ldquo;User Management&rdquo; &rarr; <code>FEATURE_FLAG_NEW_ACCESS_CONTROL_UI_UN_11268: "true"</code>.</li>
+          <li>Activity Records &rarr; the <code>activity-records</code> service, which hello-azure does not deploy.</li>
+        </ul>
+        <p>Flags come from the <code>configuration</code> service: sync <code>backend-service-configuration</code> after <code>_flags.yaml</code>, sync the web apps after <code>_all.yaml</code>, then hard-refresh.</p>
+      </div>
+    </article>
+
+    <article class="meme" data-l="l7">
+      <div class="top"><span class="id">7.2</span><span class="fmt">trust issues</span></div>
+      <p class="cap">Kong Manager loads. It just has nothing to say.</p>
+      <div class="txtstage">
+        <b>Kong Manager, port 8445:</b> <span class="ok">loads fine</span><br>
+        <b>Admin API, port 8444:</b> <span class="hit">self-signed, unvisited</span><br>
+        <b class="hit">Your browser:</b> <span class="hit">silently drops every call</span>
+      </div>
+      <p class="cap bot">Visit 8444 first and accept the certificate</p>
+      <div class="fix"><span class="lbl">The actual fix</span>
+        <pre>kubectl -n unique port-forward svc/kong-gateway-manager 8445:8445 &amp;
+kubectl -n unique port-forward svc/kong-gateway-admin 8444:8444</pre>
+        <p>Open <code>https://localhost:8444</code>, accept the certificate, then <code>https://localhost:8445</code>. Read-only in practice: Kong runs without a database and takes its config from HTTPRoutes and plugin resources in Git.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<footer>
+  <p style="margin:0 0 10px"><strong>Every panel is a real failure</strong> from <code>docs/sandbox-setup-issues.md</code> in <code>antoooks-hello-azure-v2</code>. Placeholders follow the doc: <code>&lt;env&gt;</code> is the <code>env</code> value in the day-2 tfvars, <code>&lt;rg&gt;</code> the core resource group, <code>&lt;domain&gt;</code> the sandbox domain.</p>
+  <p style="margin:0">Before any of this bites: subscription <strong>Owner</strong>, Entra <strong>Groups Administrator</strong> + <strong>Cloud Application Administrator</strong>, Azure OpenAI quota in <code>swedencentral</code>, a globally unique <code>env</code>, and your object ID in <code>cluster_admin_user_ids</code>. All artwork is original vector illustration; the formats belong to the internet.</p>
+</footer>
+</div>
+
+<script>
+(function(){
+  var bar=document.getElementById('filters');
+  if(!bar) return;
+  var pills=[].slice.call(bar.querySelectorAll('.pill'));
+  var cards=[].slice.call(document.querySelectorAll('.meme'));
+  var secs=[].slice.call(document.querySelectorAll('.lvlwrap'));
+  bar.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('.pill') : null;
+    if(!b) return;
+    var f=b.getAttribute('data-f');
+    pills.forEach(function(p){ p.setAttribute('aria-pressed', String(p===b)); });
+    cards.forEach(function(c){ c.hidden = !(f==='all' || c.getAttribute('data-l')===f); });
+    secs.forEach(function(s){ s.hidden = !(f==='all' || s.getAttribute('data-l')===f); });
+  });
+})();
+</script>
+
+</body>
+</html>

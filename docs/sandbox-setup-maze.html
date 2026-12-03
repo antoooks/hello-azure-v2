@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root{
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body{margin:0; font:14px system-ui, sans-serif}
+  img{max-width:100%}
+  [hidden]{display:none !important}
+</style>
+<title>Sandbox Setup Maze</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: arcade cabinet on top (playable maze + HUD), then a level-by-level dossier of every finding. */
+:root{
+  --void:#06060f;        /* cabinet black */
+  --cab:#0e0e22;         /* panel */
+  --cab2:#13132c;        /* raised panel */
+  --maze:#1b1bd4;        /* maze wall blue */
+  --wire:#4a4aff;        /* wall edge */
+  --pac:#ffd21e;
+  --pellet:#ffe9b0;
+  --text:#eceafd;
+  --dim:#9b98c6;
+  --blinky:#ff4b4b;
+  --pinky:#ff9ddd;
+  --inky:#45e0ff;
+  --clyde:#ffa73d;
+  --fix:#4bff9c;
+  --display:"Press Start 2P", "Courier New", monospace;
+  --body:"Inter", system-ui, -apple-system, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -10%, #171744 0%, transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px),
+    var(--void);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:15px;
+  line-height:1.6;
+  margin:0;
+}
+.wrap{
+  max-width:1120px; margin:0 auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1,h2,h3{font-family:var(--display); font-weight:400; text-wrap:balance; line-height:1.5; margin:0}
+a{color:var(--inky)}
+code{font-family:var(--mono); font-size:.86em}
+pre{
+  font-family:var(--mono); font-size:12.5px; line-height:1.7;
+  background:#07071a; border:1px solid #23234d; border-radius:8px;
+  padding:12px 14px; margin:10px 0 0; overflow-x:auto;
+}
+pre .c{color:#6f6ca0}
+.scroller{overflow-x:auto}
+
+/* ---------- cabinet / hero ---------- */
+.cabinet{padding-block:28px 10px}
+.marquee{
+  border:2px solid var(--maze); border-radius:14px 14px 0 0;
+  background:linear-gradient(180deg,#16163a,#0b0b20);
+  padding:18px 18px 16px; text-align:center;
+  box-shadow:0 0 0 1px #000 inset, 0 0 34px rgba(42,42,220,.25);
+}
+.marquee h1{font-size:clamp(14px,3.4vw,24px); color:var(--pac); letter-spacing:.04em; text-shadow:0 0 18px rgba(255,210,30,.35)}
+.marquee p{margin:12px 0 0; color:var(--dim); font-size:13.5px}
+.screen{
+  border:2px solid var(--maze); border-top:0; border-radius:0 0 14px 14px;
+  background:#04040e; padding:14px;
+}
+canvas{display:block; width:100%; max-width:100%; height:auto; border-radius:6px; outline:none}
+canvas:focus-visible{outline:2px solid var(--pac); outline-offset:3px}
+.hud{
+  display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center;
+  font-family:var(--display); font-size:9px; letter-spacing:.06em;
+  padding:12px 4px 2px; color:var(--dim);
+}
+.hud b{display:block; color:var(--pac); font-weight:400; font-size:12px; margin-top:6px; font-variant-numeric:tabular-nums}
+.hud .lives{display:flex; gap:5px; margin-top:6px}
+.hud .lives i{width:12px; height:12px; border-radius:50%; background:var(--pac);
+  clip-path:polygon(100% 35%, 50% 50%, 100% 65%, 100% 100%, 0 100%, 0 0, 100% 0)}
+.ticker{
+  margin-top:10px; border-top:1px solid #1d1d44; padding-top:11px;
+  font-family:var(--display); font-size:9.5px; line-height:1.9; color:var(--pellet); min-height:2.4em;
+}
+.ctl{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px}
+button.k{
+  font-family:var(--display); font-size:9px; letter-spacing:.05em;
+  background:#15153a; color:var(--text); border:1px solid #2e2e6b; border-radius:7px;
+  padding:9px 13px; cursor:pointer;
+}
+button.k:hover{border-color:var(--pac); color:var(--pac)}
+button.k:focus-visible{outline:2px solid var(--pac); outline-offset:2px}
+.hint{color:var(--dim); font-size:12.5px}
+
+/* ---------- ghost roster ---------- */
+.roster{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; padding-block:26px}
+.ghostcard{
+  background:var(--cab); border:1px solid #22224c; border-radius:12px; padding:15px 16px;
+  display:flex; gap:13px; align-items:flex-start;
+}
+.ghostcard svg{flex:0 0 34px; width:34px; height:34px; animation:bob 2.4s ease-in-out infinite}
+.ghostcard h3{font-size:10px; color:currentColor; letter-spacing:.06em}
+.ghostcard p{margin:8px 0 0; font-size:13px; color:var(--dim); line-height:1.55}
+.ghostcard .hits{margin-top:8px; font-family:var(--mono); font-size:11.5px; color:var(--pellet)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* ---------- sections ---------- */
+section{padding-block:30px}
+.sechead{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:6px}
+.chip{
+  font-family:var(--display); font-size:9px; letter-spacing:.08em;
+  border:1px solid currentColor; border-radius:999px; padding:7px 11px; white-space:nowrap;
+}
+.sechead h2{font-size:clamp(12px,2.4vw,16px)}
+.sechead .count{font-family:var(--mono); font-size:12px; color:var(--dim); margin-left:auto}
+.track{display:flex; align-items:center; gap:9px; height:26px; margin:12px 0 20px; overflow:hidden}
+.track .dot{width:5px; height:5px; border-radius:50%; background:var(--pellet); opacity:.5; flex:0 0 auto}
+.track .runner{width:18px; height:18px; flex:0 0 auto; animation:run 9s linear infinite}
+@keyframes run{0%{transform:translateX(0)}100%{transform:translateX(calc(100% + 420px))}}
+.pacsvg .jaw{transform-origin:50% 50%; animation:chompA .36s ease-in-out infinite alternate}
+.pacsvg .jaw2{transform-origin:50% 50%; animation:chompB .36s ease-in-out infinite alternate}
+@keyframes chompA{from{transform:rotate(-32deg)}to{transform:rotate(0)}}
+@keyframes chompB{from{transform:rotate(32deg)}to{transform:rotate(0)}}
+
+.cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(310px,1fr)); gap:16px}
+.card{
+  background:linear-gradient(180deg,var(--cab2),var(--cab));
+  border:1px solid #23234f; border-left:3px solid currentColor;
+  border-radius:12px; padding:16px 17px 18px; min-width:0;
+}
+.card header{display:flex; gap:10px; align-items:baseline; margin-bottom:12px}
+.card .id{font-family:var(--display); font-size:9px; color:currentColor; letter-spacing:.05em}
+.card h3{font-size:0; } /* title uses body face for legibility */
+.card .title{font-family:var(--body); font-weight:600; font-size:15px; color:var(--text); line-height:1.35}
+.row{margin-top:11px; min-width:0}
+.row .lbl{
+  font-family:var(--display); font-size:7.5px; letter-spacing:.12em; color:var(--dim);
+  display:block; margin-bottom:5px;
+}
+.row p{margin:0; font-size:13.5px; color:#d6d3f0; line-height:1.6}
+.row.fix .lbl{color:var(--fix)}
+.row.fix p{color:#dff7e8}
+.row ul{margin:0; padding-left:17px; font-size:13.5px; color:#d6d3f0}
+.row li{margin-bottom:5px}
+.tag{
+  display:inline-block; font-family:var(--mono); font-size:10.5px; color:var(--void);
+  background:currentColor; border-radius:4px; padding:1px 6px; margin-left:auto; white-space:nowrap;
+}
+.tag span{color:var(--void); font-weight:600}
+
+/* prerequisites + high score panels */
+.panel{
+  background:var(--cab); border:1px solid #22224c; border-radius:14px; padding:20px 20px 22px;
+}
+table{border-collapse:collapse; width:100%; min-width:520px; font-size:13px}
+th,td{text-align:left; padding:9px 12px; border-bottom:1px solid #20204a; vertical-align:top}
+th{font-family:var(--display); font-size:7.5px; letter-spacing:.1em; color:var(--dim); font-weight:400; white-space:nowrap}
+td:first-child{color:var(--pellet); white-space:nowrap}
+footer{padding-block:34px 44px; color:var(--dim); font-size:12.5px; border-top:1px solid #1a1a3e; margin-top:18px}
+footer code{color:var(--pellet)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important; transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="cabinet">
+  <div class="marquee">
+    <h1>SANDBOX SETUP MAZE</h1>
+    <p>23 known issues from bringing up a personal hello-azure sandbox &mdash; four ghosts, seven levels, one yellow engineer.</p>
+  </div>
+  <div class="screen">
+    <canvas id="maze" tabindex="0" aria-label="Pac-Man maze: Pac-Man clears pellets while four ghosts named after recurring root causes chase him."></canvas>
+    <div class="hud">
+      <div>SCORE<b id="score">0</b></div>
+      <div>ISSUES CLEARED<b id="cleared">0 / 0</b></div>
+      <div>LEVEL<b id="level">1</b></div>
+      <div>LIVES<span class="lives" id="lives"></span></div>
+    </div>
+    <div class="ticker" id="ticker">READY! &mdash; CHOMPING THROUGH 23 KNOWN ISSUES</div>
+    <div class="ctl">
+      <button class="k" id="toggle" type="button">PAUSE</button>
+      <button class="k" id="reset" type="button">RESTART</button>
+      <span class="hint">Click the maze and use the arrow keys to steer; autopilot takes over after five seconds.</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<style>:root{--grape:#b48cff; --sour:#b7ff4b}</style>
+
+<div class="wrap">
+  <div class="roster">
+    <div class="ghostcard" style="color:var(--blinky)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M5 52a45 45 0 0 1 90 0v44L83 85 72 96 61 85 50 96 39 85 28 96 17 85 5 96Z"/><ellipse cx="36" cy="48" rx="12" ry="14" fill="#fff"/><ellipse cx="64" cy="48" rx="12" ry="14" fill="#fff"/><circle cx="39" cy="51" r="6" fill="#0b0b20"/><circle cx="67" cy="51" r="6" fill="#0b0b20"/></svg>
+      <div><h3>UPSTREAM</h3>
+        <p>Values copied from upstream still point at someone else&rsquo;s environment: <code>hakv2test</code>, <code>uqhacrtest</code>, another tenant.</p>
+        <div class="hits">1.5 &middot; 2.4 &middot; 3.1 &middot; 5.1 &middot; 6.2</div>
+      </div>
+    </div>
+    <div class="ghostcard" style="color:var(--pinky)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M5 52a45 45 0 0 1 90 0v44L83 85 72 96 61 85 50 96 39 85 28 96 17 85 5 96Z"/><ellipse cx="36" cy="48" rx="12" ry="14" fill="#fff"/><ellipse cx="64" cy="48" rx="12" ry="14" fill="#fff"/><circle cx="33" cy="51" r="6" fill="#0b0b20"/><circle cx="61" cy="51" r="6" fill="#0b0b20"/></svg>
+      <div><h3>IDENTITY</h3>
+        <p>A client ID, a role assignment or a PAT that no longer exists, or never did. Shows up as <code>403</code>, <code>401</code> or <code>Identity not found</code>.</p>
+        <div class="hits">1.3 &middot; 1.4 &middot; 4.1 &middot; 5.2</div>
+      </div>
+    </div>
+    <div class="ghostcard" style="color:var(--inky)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M5 52a45 45 0 0 1 90 0v44L83 85 72 96 61 85 50 96 39 85 28 96 17 85 5 96Z"/><ellipse cx="36" cy="48" rx="12" ry="14" fill="#fff"/><ellipse cx="64" cy="48" rx="12" ry="14" fill="#fff"/><circle cx="36" cy="45" r="6" fill="#0b0b20"/><circle cx="64" cy="45" r="6" fill="#0b0b20"/></svg>
+      <div><h3>VERSION</h3>
+        <p>Two places disagree about a version: chart and mirror list, CRDs and manifests, Helm&nbsp;4 and Argo&nbsp;CD&rsquo;s field ownership.</p>
+        <div class="hits">2.2 &middot; 2.3 &middot; 2.8 &middot; 3.1</div>
+      </div>
+    </div>
+    <div class="ghostcard" style="color:var(--clyde)">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M5 52a45 45 0 0 1 90 0v44L83 85 72 96 61 85 50 96 39 85 28 96 17 85 5 96Z"/><ellipse cx="36" cy="48" rx="12" ry="14" fill="#fff"/><ellipse cx="64" cy="48" rx="12" ry="14" fill="#fff"/><circle cx="36" cy="55" r="6" fill="#0b0b20"/><circle cx="64" cy="55" r="6" fill="#0b0b20"/></svg>
+      <div><h3>MANUAL</h3>
+        <p>A step no pipeline does for you: sync the app, create the PAT, get the subdomain delegated, press the button.</p>
+        <div class="hits">2.6 &middot; 2.7 &middot; 4.1 &middot; 5.2</div>
+      </div>
+    </div>
+  </div>
+
+  <section style="color:var(--pellet)">
+    <div class="sechead"><span class="chip">INSERT COIN</span><h2>Permissions you need before the first apply</h2></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="panel">
+      <p style="margin:0 0 16px; color:var(--dim); font-size:13.5px">Missing ones surface much later as <code>403</code>, <code>401</code> or <code>Forbidden</code> and look like bugs. Full per-stage breakdown lives in <code>01_bootstrap/README.md</code>.</p>
+      <div class="scroller">
+        <table>
+          <thead><tr><th>Scope</th><th>Role</th><th>Needed for</th></tr></thead>
+          <tbody>
+            <tr><td>Subscription</td><td>Owner</td><td>All resources, ~35 role assignments, 6 custom roles, a management lock, provider registration. Contributor is not enough.</td></tr>
+            <tr><td>Entra ID</td><td>Groups Administrator + Cloud Application Administrator</td><td>day-0: the Terraform app registration and its federated credentials. day-2: security groups, the Argo CD app registration.</td></tr>
+            <tr><td>Entra ID</td><td>Privileged Role Administrator</td><td>Only for day-0 with the Terraform identity: granting it Microsoft Graph application permissions.</td></tr>
+            <tr><td>Argo CD app</td><td>Cloud Application Administrator</td><td>Admin consent for openid, profile, email, User.Read &mdash; which day-2 does not grant.</td></tr>
+            <tr><td>Azure OpenAI</td><td>Quota in swedencentral</td><td>Every model in openai_cognitive_accounts at its sku_name and sku_capacity, or day-2 fails on that deployment.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:16px 0 0; font-size:13.5px; color:#d6d3f0"><strong>Names are global.</strong> Key Vault, storage, ACR, Redis and Cognitive Services names must be unique across all of Azure, custom role names across the tenant. Pick an <code>env</code> nobody else uses.</p>
+      <div class="scroller" style="margin-top:18px">
+        <table>
+          <thead><tr><th>tfvars list</th><th>What it grants you</th><th>Needed for</th></tr></thead>
+          <tbody>
+            <tr><td>cluster_admin_user_ids</td><td>AKS RBAC Cluster Admin + Cluster User</td><td>az aks get-credentials and every kubectl command (1.3)</td></tr>
+            <tr><td>keyvault_secret_writer_user_ids</td><td>Key Vault Secrets Officer on hakv1&lt;env&gt;, via a group</td><td>Storing the Zitadel PAT manual-zitadel-scope-mgmt-pat (5.2)</td></tr>
+            <tr><td>telemetry_observer_user_ids</td><td>Telemetry Observer (custom role)</td><td>Optional: reading monitoring data</td></tr>
+            <tr><td>aks_api_server_authorized_ip_ranges</td><td>Network reachability, not a role</td><td>Reaching a public API server from your current IP (1.1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:16px 0 0; font-size:13.5px; color:#d6d3f0">Outside Azure you also need: a fork of <code>hello-azure-v2</code> with push access to <code>main</code> (a fork of a public repo is <strong>always public</strong> &mdash; never commit secrets), a pull token for <code>uniquecr.azurecr.io</code>, a merged PR in <code>Unique-AG/infrastructure</code> delegating your subdomain, and the Zitadel root user from <code>zitadel/zitadel.yaml</code>.</p>
+    </div>
+  </section>
+
+  <section style="color:var(--blinky)">
+    <div class="sechead"><span class="chip">LEVEL 1</span><h2>Cluster access and Terraform</h2><span class="count">5 issues</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">1.1</span><span class="title">kubectl times out</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>The AKS API server is private (<code>aks_private_cluster_enabled = true</code>, the default) and only reachable inside the VNet. From a laptop, <code>az aks command invoke</code> is the only way in.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Make the API server public behind an IP allowlist in the day-2 tfvars, then apply.</p>
+        <pre>aks_private_cluster_enabled         = false
+aks_api_server_authorized_ip_ranges = ["&lt;your-public-ip&gt;/32"]</pre>
+        <p style="margin-top:10px">Get the IP with <code>curl -s ifconfig.me</code>; update it whenever you change network or VPN. Switching private&nbsp;&harr;&nbsp;public <strong>recreates the cluster</strong> &mdash; expect 1.4 right after.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">1.2</span><span class="title">InvalidPrivateDNSZoneMode on apply</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>Private-only settings (<code>private_dns_zone_id</code>, <code>private_cluster_public_fqdn_enabled</code>) were passed to a public cluster.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Already handled in <code>02_infrastructure/day-2/22-kubernetes.tf</code>: both are <code>null</code>/<code>false</code> when the cluster is public. Pull the latest version if you still see it.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">1.3</span><span class="title">Forbidden for your own user</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p><code>Forbidden: User &quot;…&quot; cannot list resource &quot;pods&quot;</code> even though you are subscription Owner.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>The cluster uses Azure RBAC for Kubernetes. Owner is not enough: you need <strong>AKS RBAC Cluster Admin</strong>, plus <strong>Cluster User</strong> to get a kubeconfig at all.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Add your Entra object ID to <code>cluster_admin_user_ids</code> and apply; <code>25-role-assignments.tf</code> grants both. The Terraform identity is skipped on purpose &mdash; Azure already grants it and a second assignment fails with <code>409</code>.</p>
+        <pre>az ad signed-in-user show --query id -o tsv</pre></div>
+      </article>
+      <article class="card">
+        <header><span class="id">1.4</span><span class="title">Hard-coded identities break after the cluster is recreated</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p>ExternalSecrets show <code>Identity not found</code>, Argo CD cannot pull charts (<code>401 unauthorized</code>), everything touching Key Vault fails.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>Values files carry client IDs of identities created <em>with</em> the cluster. Recreating it deletes them and mints new ones.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Look up the new IDs, replace them in <code>03_applications/test/values</code>, push, sync <code>external-secrets</code> first, then force a retry.</p>
+        <pre><span class="c"># Key Vault CSI identity</span>
+az aks show -g &lt;rg&gt; -n aks-&lt;env&gt; \
+  --query addonProfiles.azureKeyvaultSecretsProvider.identity.clientId -o tsv
+<span class="c"># Kubelet identity (cert-manager/cluster-issuer.yaml)</span>
+az aks show -g &lt;rg&gt; -n aks-&lt;env&gt; \
+  --query identityProfile.kubeletidentity.clientId -o tsv
+<span class="c"># Workload identity</span>
+az identity show -g &lt;rg&gt; -n aks-id-&lt;env&gt; --query clientId -o tsv</pre>
+        <pre>for es in $(kubectl -n unique get externalsecret -o name); do
+  kubectl -n unique annotate $es force-sync=$(date +%s) --overwrite
+done</pre>
+        <p style="margin-top:10px">Pulling images needs no secret: the kubelet identity already has <code>AcrPull</code> through Terraform.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">1.5</span><span class="title">Upstream names and IDs left in the values</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>The values in <code>03_applications/test</code> come from upstream and still reference that environment: <code>hakv2test</code>, <code>uqhacrtest</code>, <code>uqharedis-test-*</code>, another tenant ID.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Run <code>scripts/set-env.sh</code>. It reads <code>env</code> from the day-2 tfvars and rewrites Key Vault, registry, identity, storage and Redis names; <code>--check</code> lists what still differs. It does <strong>not</strong> touch client IDs or the tenant ID &mdash; set those by hand (1.4, and <code>az account show --query tenantId -o tsv</code>).</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--inky)">
+    <div class="sechead"><span class="chip">LEVEL 2</span><h2>Bootstrap and Argo CD</h2><span class="count">8 issues</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">2.1</span><span class="title">helmfile not found</span></header>
+        <div class="row fix"><span class="lbl">FIX</span><p>Install it with the other prerequisites from the root README.</p>
+        <pre>brew install helm helmfile &amp;&amp; helmfile init</pre></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.2</span><span class="title">CRDs missing on an empty cluster</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p><code>helmfile apply</code> fails with <code>no matches for kind &quot;ApplicationSet&quot;</code> or <code>&quot;ExternalSecret&quot;</code>.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>On a new cluster the CRDs do not exist yet, and Helm validates manifests before installing.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Already handled in <code>argo-bootstrap.yaml.gotmpl</code>: a presync hook applies the External Secrets CRDs at the version from <code>apps/system/external-secrets.yaml</code>, and both releases set <code>disableValidationOnInstall</code>. Pull the latest and rerun.</p>
+        <pre>helmfile apply -e test -f argo-bootstrap.yaml.gotmpl</pre></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.3</span><span class="title">Helm 4 server-side apply conflicts</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p><code>conflict with &quot;argocd-controller&quot;</code> when re-applying the bootstrap.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>Argo CD manages itself, so it owns fields Helm also sets. Helm 4 uses server-side apply and refuses.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span>
+        <pre>helmfile apply -e test -f argo-bootstrap.yaml.gotmpl \
+  --args="--force-conflicts"</pre>
+        <p style="margin-top:10px">If a pre-upgrade hook times out after a dropped connection, add <code>--timeout 10m</code>.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.4</span><span class="title">Apps deploy from the upstream repository</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p>After a sync, upstream settings and images come back: <code>uqhacrtest…</code>, the upstream Argo CD domain.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>The ApplicationSets were applied with the upstream repo URL, so apps render values from <code>Unique-AG/hello-azure-v2</code> instead of your fork.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span>
+        <pre>kubectl -n unique get applications -o custom-columns=\
+'NAME:.metadata.name,REPO:.spec.sources[0].repoURL'
+
+helmfile apply -e test -f argo-bootstrap.yaml.gotmpl -l name=argo-appsets</pre></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.5</span><span class="title">Cannot log in to Argo CD</span></header>
+        <div class="row fix"><span class="lbl">ADMIN PASSWORD</span>
+        <pre>kubectl -n unique get secret argocd-initial-admin-secret \
+  -o jsonpath='{.data.password}' | base64 -d</pre></div>
+        <div class="row"><span class="lbl">OIDC LOGIN BROKEN</span><p>The login mode comes from <code>argoAuth</code> in the bootstrap and the matching <code>argo-auth-&lt;mode&gt;.yaml</code>. &ldquo;Argo CD login mode&rdquo; in <code>03_applications/README.md</code> covers how to get back in when OIDC breaks and admin is disabled.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.6</span><span class="title">Your kubectl change is reverted</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>Apps with self-heal put live state back to Git. Argo CD always renders from your fork&rsquo;s <code>main</code> on GitHub, never from your local checkout.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Change the values file and push. Use <code>kubectl</code> only for things outside Git: restarts, deleting stuck resources.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.7</span><span class="title">Pushed changes are not deployed</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>Most apps have <code>autoSync: false</code>. A push only marks them <code>OutOfSync</code>.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Sync the app in the UI after every push, then check what is still pending.</p>
+        <pre>kubectl -n unique get applications \
+  -o custom-columns=NAME:.metadata.name,SYNC:.status.sync.status | grep OutOfSync</pre></div>
+        <div class="row"><span class="lbl">TWO TRAPS</span><ul>
+          <li>Sync reports success but nothing changed &mdash; on apps with a migration hook the first sync ran only the hook. Sync again and confirm <code>Synced</code>.</li>
+          <li>Stuck on &ldquo;waiting for completion of hook&rdquo; &mdash; terminate the operation (Sync status &rarr; Terminate), then sync again.</li>
+        </ul></div>
+      </article>
+      <article class="card">
+        <header><span class="id">2.8</span><span class="title">Gateway API CRD error on first sync</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p><code>You can&rsquo;t use routes without gateway.networking.k8s.io CRDs installed</code> on <code>backend-service-*</code> or <code>web-app-*</code>.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>Those apps rendered before <code>aks-extensions</code> created the Gateway API CRDs.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Refresh and sync again. On a new cluster never use &ldquo;Sync all&rdquo; &mdash; go in wave order: system apps &rarr; cert-manager, kong, rabbitmq-operator &rarr; zitadel &rarr; rabbitmq, qdrant, reflector &rarr; backend services &rarr; web apps.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--clyde)">
+    <div class="sechead"><span class="chip">LEVEL 3</span><h2>Images and registry</h2><span class="count">2 issues</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">3.1</span><span class="title">ImagePullBackOff</span></header>
+        <div class="row"><span class="lbl">CAUSES SEEN</span><ul>
+          <li><strong>Not mirrored.</strong> <code>./mirroring/mirror-registry.sh mirroring/test/io.docker.yaml</code></li>
+          <li><strong>Values and mirror list disagree.</strong> qdrant on <code>-unprivileged</code> while the list mirrored the plain tag; RabbitMQ asking for <code>3.13.7-debian-12-r3</code> against a list with <code>4.1.3-debian-12-r1</code>; cert-manager <code>v1.12.2</code> images on a <code>1.17.2</code> chart.</li>
+          <li><strong>Image set under the wrong key</strong>, so the chart default on Docker Hub wins &mdash; the Kong controller image belongs under <code>ingressController.image</code>.</li>
+          <li><strong>Duplicate YAML keys.</strong> <code>cert-manager.yaml</code> defined <code>webhook:</code> and <code>cainjector:</code> twice; YAML keeps the last and silently drops the image settings.</li>
+        </ul></div>
+        <div class="row fix"><span class="lbl">FIND EVERY STRAY IMAGE</span>
+        <pre>kubectl -n unique get pods -o jsonpath=\
+'{range .items[*]}{range .spec.containers[*]}{.image}{"\n"}{end}{end}' \
+  | sort -u | grep -v "uqhacr&lt;env&gt;"</pre>
+        <p style="margin-top:10px">After mirroring, delete the pod so it pulls immediately instead of waiting out the back-off.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">3.2</span><span class="title">Mirroring Unique images fails with 401</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p><code>uniquecr.azurecr.io</code> is private. The script reads <code>SRC_USER</code>/<code>SRC_PASS</code> from the environment, and plain <code>read</code> variables never reach it.</p></div>
+        <div class="row fix"><span class="lbl">FIX (zsh)</span>
+        <pre>read -r "SRC_USER?uniquecr username: "
+read -rs "SRC_PASS?uniquecr password: "; echo
+export SRC_USER SRC_PASS
+./mirroring/mirror-registry.sh mirroring/test/app.unique.yaml</pre>
+        <p style="margin-top:10px">In bash use <code>read -r -p "…" VAR</code>; zsh&rsquo;s <code>read -p</code> means something else entirely.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--pinky)">
+    <div class="sechead"><span class="chip">LEVEL 4</span><h2>TLS and DNS</h2><span class="count">1 issue, three ways to lose</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">4.1</span><span class="title">Certificates are not issued</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p><code>kubectl -n unique get certificate</code> shows <code>READY=False</code>, orders go <code>invalid</code>, <code>kong-gateway</code> cannot mount <code>kong-gateway-proxy-cert</code>, and <code>kong-controller</code> crash-loops behind it.</p></div>
+        <div class="row"><span class="lbl">THREE CAUSES</span><ul>
+          <li><strong>Zone not delegated.</strong> <code>dig NS &lt;domain&gt;</code> returns <code>NXDOMAIN</code>. Add an <code>external_delegations</code> entry in <code>Unique-AG/infrastructure</code> (<code>providers/azure/unique-ag/legacy/root/00-unique.dev.yaml</code>) with the zone&rsquo;s name servers from <code>az network dns zone show -g &lt;rg&gt; -n &lt;domain&gt; --query nameServers</code>.</li>
+          <li><strong>Wrong identity or subscription in the ClusterIssuer.</strong> <code>cert-manager/cluster-issuer.yaml</code> needs your subscription ID and the <strong>kubelet</strong> identity&rsquo;s client ID (1.4).</li>
+          <li><strong>Name servers do not match the zone.</strong> <code>--dns01-recursive-nameservers</code> in <code>cert-manager/cert-manager.yaml</code> must be the zone&rsquo;s own NS set.</li>
+        </ul></div>
+        <div class="row fix"><span class="lbl">AFTER FIXING, DON&rsquo;T WAIT</span>
+        <pre>cmctl renew --all -n unique</pre></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--grape)">
+    <div class="sechead"><span class="chip">LEVEL 5</span><h2>Zitadel and login</h2><span class="count">3 issues</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">5.1</span><span class="title">zitadel-init keeps failing</span></header>
+        <div class="row"><span class="lbl">CAUSES SEEN</span><ul>
+          <li><strong>Wrong database secret names.</strong> <code>zitadel-extra-manifests.yaml</code> referenced upstream&rsquo;s PostgreSQL server (<code>psql-&lt;id&gt;-*</code> keys). Use your server&rsquo;s name from Terraform.</li>
+          <li><strong>The init job runs before its secrets exist.</strong> The ExternalSecret and the <code>zitadel-certs</code> Secret are PreSync hooks at weight <code>-1</code> so they land first.</li>
+        </ul></div>
+      </article>
+      <article class="card">
+        <header><span class="id">5.2</span><span class="title">scope-management cannot reach Zitadel</span></header>
+        <div class="row"><span class="lbl">SYMPTOM</span><p>scope-management will not start or gets <code>UNAUTHENTICATED</code>; the chat data migration fails because scope-management is unreachable.</p></div>
+        <div class="row"><span class="lbl">CAUSE</span><p>It needs the PAT of a Zitadel service user holding the <strong>instance</strong> role IAM&nbsp;Owner, stored in Key Vault as <code>manual-zitadel-scope-mgmt-pat</code>. Terraform only creates a placeholder, and a PAT from an earlier Zitadel install is dead after a reinstall.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Create the service user and PAT in the console, store it, restart. Step by step &mdash; including the &ldquo;only ORG_* roles in the dialog&rdquo; pitfall &mdash; in <code>tools/bruno/zitadel-setup/README.md</code>.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">5.3</span><span class="title">Login works but roles or menus are wrong</span></header>
+        <div class="row"><span class="lbl">THE FOUR IDS</span><ul>
+          <li><code>ZITADEL_PROJECT_ID</code> &mdash; web apps, backend services, assistants-core, Kong <code>zitadel_project_id</code>. Kong checks roles against it; wrong ID means no roles.</li>
+          <li><code>ZITADEL_CLIENT_ID</code> &mdash; <code>web-apps/_all.yaml</code>.</li>
+          <li><code>ZITADEL_ROOT_ORG_ID</code> &mdash; scope-management, ingestion. Must be an <strong>organization</strong> ID; the Default settings page shows the <em>instance</em> ID, which looks similar and is wrong.</li>
+          <li><code>ZITADEL_ORG_ID</code> &mdash; <code>web-apps/_all.yaml</code>. Takes one org ID and restricts login to it; <code>""</code> allows any org.</li>
+        </ul></div>
+        <div class="row fix"><span class="lbl">CHECK</span><p><code>GET /admin/v1/orgs/_search</code> and <code>GET /admin/v1/instances/me</code>. Keep the PAT in Bruno&rsquo;s secret <code>pat</code> variable only &mdash; ordinary variables are stored as plain text in <code>.bru</code> files and end up in Git.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--sour)">
+    <div class="sechead"><span class="chip">LEVEL 6</span><h2>Platform services</h2><span class="count">2 issues</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">6.1</span><span class="title">ECONNREFUSED on port 5672</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>The service address exists but no RabbitMQ pod is running behind it &mdash; here an <code>ImagePullBackOff</code> from a version mismatch (3.1).</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Check with <code>kubectl -n unique get pods | grep rabbitmq</code>. Services reconnect on their own once RabbitMQ is ready; re-sync <code>backend-service-chat</code> if its migration already failed.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">6.2</span><span class="title">sbx-storage PVC stays Pending</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>The StorageClass <code>sbx-backup-azurefile</code> was first created with the upstream storage account <code>uqhastoragetest</code>, which does not exist here. StorageClass parameters are immutable, so every sync fails with &ldquo;field is immutable&rdquo; and keeps the old account.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span><p>Safe while no volume uses it. Confirm <code>uqhastorage&lt;env&gt;</code> exists and the cluster identity has Storage Account Contributor on it, then:</p>
+        <pre>kubectl delete storageclass sbx-backup-azurefile
+kubectl -n sbx delete pvc sbx-backup-shared
+<span class="c"># sync sbx-storage in Argo CD: it recreates both and Azure Files creates the share</span></pre>
+        <p style="margin-top:10px">Same move for any immutable field holding an env-specific value: fix it in Git, delete the object, sync.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--pac)">
+    <div class="sechead"><span class="chip">LEVEL 7</span><h2>Applications</h2><span class="count">2 issues</span></div>
+    <div class="track" aria-hidden="true"><span class="runner"><svg class="pacsvg" viewBox="0 0 100 100"><path class="jaw" fill="#ffd21e" d="M50 50 L100 50 A50 50 0 0 0 0 50 Z"/><path class="jaw2" fill="#ffd21e" d="M50 50 L0 50 A50 50 0 0 0 100 50 Z"/></svg></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="cards">
+      <article class="card">
+        <header><span class="id">7.1</span><span class="title">Admin Settings menu is missing entries</span></header>
+        <div class="row"><span class="lbl">WHAT EACH ENTRY NEEDS</span><ul>
+          <li><strong>Theme Editor, Banner Notification, SCIM Keys</strong> &mdash; <code>THEME_APP_URL: https://&lt;domain&gt;/theme</code> in <code>web-apps/_all.yaml</code>; the generic web-app chart does not derive it.</li>
+          <li><strong>Feature Flags</strong> &mdash; the above plus <code>FEATURE_FLAG_ENABLE_FEATURE_FLAG_MANAGEMENT_UN_18150: "true"</code> in <code>test/values/_flags.yaml</code>.</li>
+          <li><strong>&ldquo;Access Management&rdquo; instead of &ldquo;User Management&rdquo;</strong> &mdash; <code>FEATURE_FLAG_NEW_ACCESS_CONTROL_UI_UN_11268: "true"</code>.</li>
+          <li><strong>Activity Records</strong> &mdash; the <code>activity-records</code> service, which hello-azure does not deploy.</li>
+        </ul></div>
+        <div class="row fix"><span class="lbl">AFTER CHANGING</span><p>Flags are served by the <code>configuration</code> service: sync <code>backend-service-configuration</code> after <code>_flags.yaml</code>, sync the web apps after <code>_all.yaml</code>, then hard-refresh the browser.</p></div>
+      </article>
+      <article class="card">
+        <header><span class="id">7.2</span><span class="title">Kong Manager shows no data</span></header>
+        <div class="row"><span class="lbl">CAUSE</span><p>Kong Manager is only reachable by port-forward, and the page calls the Admin API on the same host at port 8444.</p></div>
+        <div class="row fix"><span class="lbl">FIX</span>
+        <pre>kubectl -n unique port-forward svc/kong-gateway-manager 8445:8445 &amp;
+kubectl -n unique port-forward svc/kong-gateway-admin 8444:8444</pre>
+        <p style="margin-top:10px">Open <code>https://localhost:8444</code> first and accept the self-signed certificate, then <code>https://localhost:8445</code>. Read-only in practice: Kong runs without a database and takes its config from HTTPRoutes and plugin resources in Git.</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section style="color:var(--fix)">
+    <div class="sechead"><span class="chip">HIGH SCORE</span><h2>Health check after setup</h2></div>
+    <div class="panel">
+      <pre>kubectl -n unique get applications -o custom-columns=\
+NAME:.metadata.name,SYNC:.status.sync.status,HEALTH:.status.health.status
+kubectl -n unique get externalsecret            <span class="c"># READY=True</span>
+kubectl -n unique get certificate               <span class="c"># READY=True</span>
+kubectl get pods -A | grep -vE 'Running|Completed'</pre>
+    </div>
+  </section>
+
+  <footer>
+    Every finding here comes from <code>docs/sandbox-setup-issues.md</code> in <code>antoooks-hello-azure-v2</code>. Placeholders follow the doc: <code>&lt;env&gt;</code> is the <code>env</code> value in the day-2 tfvars, <code>&lt;rg&gt;</code> the core resource group, <code>&lt;domain&gt;</code> the sandbox domain. Ghost names are a reading of the doc, not a label it uses.
+  </footer>
+</div>
+
+<script>
+(function(){
+  var RAW=[
+    "#####################",
+    "#...................#",
+    "#.##.####.#.####.##.#",
+    "#.#.......#.......#.#",
+    "#.#.#####.#.#####.#.#",
+    "#...#...........#...#",
+    "#.###.#.#####.#.###.#",
+    "#.....#...#...#.....#",
+    "#.#########.#######.#",
+    "#...................#",
+    "#.####.#######.####.#",
+    "#...................#",
+    "#####################"];
+  var COLS=21, ROWS=13, TS=24;
+  var cv=document.getElementById('maze');
+  if(!cv || !cv.getContext) return;
+  var ctx=cv.getContext('2d');
+  var DPR=Math.min(2, window.devicePixelRatio||1);
+  cv.width=COLS*TS*DPR; cv.height=ROWS*TS*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+
+  function isWall(c,r){ return c<0||r<0||c>=COLS||r>=ROWS||RAW[r].charAt(c)==='#'; }
+  function key(c,r){ return r*COLS+c; }
+  function rr(g,x,y,w,h,rad){
+    if(g.roundRect){ g.beginPath(); g.roundRect(x,y,w,h,rad); return; }
+    g.beginPath();
+    g.moveTo(x+rad,y); g.arcTo(x+w,y,x+w,y+h,rad); g.arcTo(x+w,y+h,x,y+h,rad);
+    g.arcTo(x,y+h,x,y,rad); g.arcTo(x,y,x+w,y,rad); g.closePath();
+  }
+
+  var wallsCv=document.createElement('canvas');
+  wallsCv.width=cv.width; wallsCv.height=cv.height;
+  var wctx=wallsCv.getContext('2d'); wctx.setTransform(DPR,0,0,DPR,0,0);
+  (function(){
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+      if(!isWall(c,r)) continue;
+      rr(wctx, c*TS+2.5, r*TS+2.5, TS-5, TS-5, 6);
+      wctx.fillStyle='#161690'; wctx.fill();
+      wctx.lineWidth=1.5; wctx.strokeStyle='#4a4aff'; wctx.stroke();
+    }
+  })();
+
+  var CHAPTERS=[
+    {c:1,  r:1,  t:'LEVEL 1 CLEARED - CLUSTER ACCESS AND TERRAFORM'},
+    {c:19, r:1,  t:'LEVEL 2 CLEARED - BOOTSTRAP AND ARGO CD'},
+    {c:9,  r:5,  t:'LEVEL 3 CLEARED - IMAGES AND REGISTRY'},
+    {c:11, r:7,  t:'LEVEL 4 CLEARED - TLS AND DNS'},
+    {c:1,  r:11, t:'LEVEL 5 CLEARED - ZITADEL AND LOGIN'},
+    {c:19, r:11, t:'LEVEL 6 CLEARED - PLATFORM SERVICES'},
+    {c:6,  r:10, t:'LEVEL 7 CLEARED - APPLICATIONS'}
+  ];
+  var GHOSTS=[
+    {name:'UPSTREAM', color:'#ff4b4b', home:[9,3]},
+    {name:'IDENTITY', color:'#ff9ddd', home:[11,3]},
+    {name:'VERSION',  color:'#45e0ff', home:[9,9]},
+    {name:'MANUAL',   color:'#ffa73d', home:[11,9]}
+  ];
+  var PAC_HOME=[10,11];
+
+  var elScore=document.getElementById('score'), elCleared=document.getElementById('cleared'),
+      elLevel=document.getElementById('level'), elLives=document.getElementById('lives'),
+      elTick=document.getElementById('ticker'), btnT=document.getElementById('toggle'),
+      btnR=document.getElementById('reset');
+
+  var S={};
+  function reachable(){
+    var seen={}, out=[], q=[[PAC_HOME[0],PAC_HOME[1]]];
+    seen[key(PAC_HOME[0],PAC_HOME[1])]=1;
+    while(q.length){
+      var n=q.shift(), c=n[0], r=n[1];
+      out.push([c,r]);
+      var d=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(var i=0;i<4;i++){
+        var nc=c+d[i][0], nr=r+d[i][1];
+        if(isWall(nc,nr) || seen[key(nc,nr)]) continue;
+        seen[key(nc,nr)]=1; q.push([nc,nr]);
+      }
+    }
+    return out;
+  }
+  var OPEN=reachable();
+
+  function fillPellets(){
+    S.pellets={}; S.total=0; S.power={};
+    for(var i=0;i<OPEN.length;i++){
+      var c=OPEN[i][0], r=OPEN[i][1];
+      if(c===PAC_HOME[0]&&r===PAC_HOME[1]) continue;
+      S.pellets[key(c,r)]=1; S.total++;
+    }
+    for(var j=0;j<CHAPTERS.length;j++){
+      var ch=CHAPTERS[j];
+      if(S.pellets[key(ch.c,ch.r)]) S.power[key(ch.c,ch.r)]=ch.t;
+    }
+  }
+  function placeActors(){
+    S.pac={x:PAC_HOME[0], y:PAC_HOME[1], tc:PAC_HOME[0], tr:PAC_HOME[1], dx:0, dy:0, speed:5.4};
+    S.ghosts=GHOSTS.map(function(g){
+      return {name:g.name, color:g.color, x:g.home[0], y:g.home[1], tc:g.home[0], tr:g.home[1],
+              dx:0, dy:0, speed:4.1, fright:false, home:g.home};
+    });
+  }
+  function newGame(){
+    S.score=0; S.level=1; S.lives=3; S.eaten=0; S.fright=0; S.freeze=1.0;
+    fillPellets(); placeActors(); msg('READY! - 23 KNOWN ISSUES ON THE BOARD'); hud();
+  }
+  function msg(t){ if(elTick) elTick.textContent=t; }
+  function hud(){
+    if(!elScore) return;
+    elScore.textContent=S.score;
+    elCleared.textContent=S.eaten+' / '+S.total;
+    elLevel.textContent=S.level;
+    var n=Math.max(0,S.lives), h='';
+    for(var i=0;i<n;i++) h+='<i></i>';
+    elLives.innerHTML=h;
+  }
+
+  function bfsStep(sc,sr,goal,blocked){
+    var prev={}, seen={}, q=[[sc,sr]], head=0, start=key(sc,sr);
+    seen[start]=1; prev[start]=-1;
+    while(head<q.length){
+      var n=q[head++], c=n[0], r=n[1], k=key(c,r);
+      if(!(c===sc&&r===sr) && goal(c,r)){
+        var kk=k;
+        while(prev[kk]!==start && prev[kk]!==-1) kk=prev[kk];
+        if(prev[kk]===-1) return null;
+        var fc=kk%COLS, fr=(kk-fc)/COLS;
+        return {dx:fc-sc, dy:fr-sr};
+      }
+      var d=[[1,0],[-1,0],[0,1],[0,-1]];
+      for(var i=0;i<4;i++){
+        var nc=c+d[i][0], nr=r+d[i][1], nk=key(nc,nr);
+        if(isWall(nc,nr) || seen[nk] || (blocked && blocked[nk])) continue;
+        seen[nk]=1; prev[nk]=k; q.push([nc,nr]);
+      }
+    }
+    return null;
+  }
+
+  var want=null, lastInput=-99;
+  function pacChoose(now){
+    var p=S.pac, c=p.tc, r=p.tr;
+    if(want && now-lastInput<5 && !isWall(c+want.dx, r+want.dy)){
+      return want;
+    }
+    if(S.fright>0){
+      var frightened=S.ghosts.filter(function(g){return g.fright;});
+      if(frightened.length){
+        var step=bfsStep(c,r,function(cc,rr2){
+          for(var i=0;i<frightened.length;i++){
+            var g=frightened[i];
+            if(Math.round(g.x)===cc && Math.round(g.y)===rr2) return true;
+          }
+          return false;
+        },null);
+        if(step) return step;
+      }
+    }
+    var danger={};
+    S.ghosts.forEach(function(g){
+      if(g.fright) return;
+      var gc=Math.round(g.x), gr=Math.round(g.y);
+      danger[key(gc,gr)]=1;
+      var d=[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]];
+      for(var i=0;i<d.length;i++) danger[key(gc+d[i][0], gr+d[i][1])]=1;
+    });
+    var pelletAt=function(cc,rr2){ return !!S.pellets[key(cc,rr2)]; };
+    var s=bfsStep(c,r,pelletAt,danger) || bfsStep(c,r,pelletAt,null);
+    if(s) return s;
+    var opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){return !isWall(c+d[0], r+d[1]);});
+    if(!opts.length) return {dx:0,dy:0};
+    var pick=opts[Math.floor(Math.random()*opts.length)];
+    return {dx:pick[0], dy:pick[1]};
+  }
+
+  function ghostChoose(g){
+    var c=g.tc, r=g.tr;
+    var opts=[[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){return !isWall(c+d[0], r+d[1]);});
+    var fwd=opts.filter(function(d){ return !(d[0]===-g.dx && d[1]===-g.dy); });
+    if(fwd.length) opts=fwd;
+    if(!opts.length) return {dx:0,dy:0};
+    if(Math.random()<0.62){
+      var px=S.pac.x, py=S.pac.y, best=null, bestD=g.fright?-1:1e9;
+      for(var i=0;i<opts.length;i++){
+        var d=Math.abs(c+opts[i][0]-px)+Math.abs(r+opts[i][1]-py);
+        if(g.fright ? d>bestD : d<bestD){ bestD=d; best=opts[i]; }
+      }
+      if(best) return {dx:best[0], dy:best[1]};
+    }
+    var p=opts[Math.floor(Math.random()*opts.length)];
+    return {dx:p[0], dy:p[1]};
+  }
+
+  function advance(e,dt){
+    var dx=e.tc-e.x, dy=e.tr-e.y;
+    var dist=Math.abs(dx)+Math.abs(dy);
+    var mv=e.speed*dt;
+    if(mv>=dist){ e.x=e.tc; e.y=e.tr; return true; }
+    if(dx!==0) e.x += (dx>0?1:-1)*Math.min(mv, Math.abs(dx));
+    if(dy!==0) e.y += (dy>0?1:-1)*Math.min(mv, Math.abs(dy));
+    return false;
+  }
+
+  function onPacTile(now){
+    var p=S.pac, k=key(p.tc,p.tr);
+    if(S.pellets[k]){
+      delete S.pellets[k]; S.eaten++;
+      if(S.power[k]){
+        S.score+=50; S.fright=6.5;
+        S.ghosts.forEach(function(g){ g.fright=true; });
+        msg(S.power[k]); delete S.power[k];
+      } else { S.score+=10; }
+      hud();
+    }
+    if(S.eaten>=S.total){
+      S.level++; S.eaten=0; S.fright=0;
+      fillPellets(); placeActors(); S.freeze=1.0;
+      S.ghosts.forEach(function(g){ g.speed=Math.min(5.0, 4.1+S.level*0.15); });
+      msg('BOARD CLEARED - RERUN THE SANDBOX, LEVEL '+S.level); hud(); return;
+    }
+    var d=pacChoose(now);
+    p.dx=d.dx; p.dy=d.dy; p.tc=p.tc+d.dx; p.tr=p.tr+d.dy;
+  }
+  function onGhostTile(g){
+    var d=ghostChoose(g);
+    g.dx=d.dx; g.dy=d.dy; g.tc=g.tc+d.dx; g.tr=g.tr+d.dy;
+  }
+
+  function caught(g){
+    if(g.fright){
+      S.score+=200; g.fright=false;
+      g.x=g.home[0]; g.y=g.home[1]; g.tc=g.home[0]; g.tr=g.home[1]; g.dx=0; g.dy=0;
+      msg(g.name+' GHOST CLEARED  +200'); hud(); return;
+    }
+    S.lives--; S.freeze=1.3;
+    var dead = S.lives<0;
+    if(dead){ var lv=S.level; newGame(); S.level=lv; S.freeze=1.3; }
+    else { placeActors(); }
+    msg('GHOSTED BY ' + g.name + (dead ? ' - GAME OVER, REAPPLY AND RETRY' : ' - ' + S.lives + ' LIVES LEFT'));
+    hud();
+  }
+
+  function drawGhost(g){
+    var x=g.x*TS+TS/2, y=g.y*TS+TS/2, s=TS*0.46;
+    ctx.save(); ctx.translate(x,y);
+    ctx.fillStyle = g.fright ? (S.fright<2 && Math.floor(S.fright*6)%2 ? '#f2f2ff' : '#2b2bd8') : g.color;
+    ctx.beginPath();
+    ctx.arc(0,-s*0.12,s,Math.PI,0);
+    ctx.lineTo(s, s*0.86);
+    var steps=4;
+    for(var i=0;i<steps;i++){
+      var x1=s-(2*s/steps)*(i+0.5), x2=s-(2*s/steps)*(i+1);
+      ctx.lineTo(x1, s*0.52); ctx.lineTo(x2, s*0.86);
+    }
+    ctx.closePath(); ctx.fill();
+    if(g.fright){
+      ctx.fillStyle='#ffffff';
+      ctx.fillRect(-s*0.5,-s*0.3,s*0.3,s*0.3); ctx.fillRect(s*0.2,-s*0.3,s*0.3,s*0.3);
+    } else {
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.ellipse(-s*0.38,-s*0.12,s*0.32,s*0.4,0,0,6.3); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(s*0.38,-s*0.12,s*0.32,s*0.4,0,0,6.3); ctx.fill();
+      ctx.fillStyle='#0b0b20';
+      var ox=g.dx*s*0.16, oy=g.dy*s*0.18;
+      ctx.beginPath(); ctx.arc(-s*0.38+ox,-s*0.1+oy,s*0.17,0,6.3); ctx.fill();
+      ctx.beginPath(); ctx.arc(s*0.38+ox,-s*0.1+oy,s*0.17,0,6.3); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function draw(t){
+    ctx.fillStyle='#04040e'; ctx.fillRect(0,0,COLS*TS,ROWS*TS);
+    ctx.drawImage(wallsCv,0,0,COLS*TS,ROWS*TS);
+    var k;
+    ctx.fillStyle='#ffe9b0';
+    for(k in S.pellets){
+      if(S.power[k]) continue;
+      var c=k%COLS, r=(k-c)/COLS;
+      ctx.beginPath(); ctx.arc(c*TS+TS/2, r*TS+TS/2, 2.2, 0, 6.3); ctx.fill();
+    }
+    var pulse=3.9+1.5*Math.sin(t*5);
+    for(k in S.power){
+      var pc=k%COLS, pr=(k-pc)/COLS;
+      ctx.fillStyle='#fff3cf';
+      ctx.beginPath(); ctx.arc(pc*TS+TS/2, pr*TS+TS/2, pulse, 0, 6.3); ctx.fill();
+    }
+    S.ghosts.forEach(drawGhost);
+    var p=S.pac;
+    var open = S.freeze>0 ? 0.55 : Math.abs(Math.sin(t*9))*0.33;
+    var ang = Math.atan2(p.dy, p.dx);
+    if(p.dx===0 && p.dy===0) ang=0;
+    ctx.save();
+    ctx.translate(p.x*TS+TS/2, p.y*TS+TS/2); ctx.rotate(ang);
+    ctx.fillStyle='#ffd21e';
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.arc(0,0,TS*0.46, open*Math.PI, (2-open)*Math.PI);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  var running=true, last=0;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  newGame();
+  if(reduce){ running=false; if(btnT) btnT.textContent='PLAY'; }
+
+  function frame(ms){
+    requestAnimationFrame(frame);
+    var t=ms/1000;
+    if(!last) last=t;
+    var dt=Math.min(0.045, t-last); last=t;
+    if(running && !document.hidden && visible){
+      if(S.freeze>0){ S.freeze-=dt; }
+      else {
+        if(S.fright>0){
+          S.fright-=dt;
+          if(S.fright<=0) S.ghosts.forEach(function(g){ g.fright=false; });
+        }
+        if(advance(S.pac,dt)) onPacTile(t);
+        S.ghosts.forEach(function(g){
+          g.speed = g.fright ? 2.7 : Math.min(5.0, 4.1+(S.level-1)*0.15);
+          if(advance(g,dt)) onGhostTile(g);
+        });
+        for(var i=0;i<S.ghosts.length;i++){
+          var g=S.ghosts[i];
+          if(Math.abs(g.x-S.pac.x)+Math.abs(g.y-S.pac.y) < 0.72){ caught(g); break; }
+        }
+      }
+    }
+    draw(t);
+  }
+  var visible=true;
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(es){ visible=es[0].isIntersecting; },{threshold:0.05}).observe(cv);
+  }
+  requestAnimationFrame(frame);
+
+  if(btnT) btnT.addEventListener('click', function(){
+    running=!running; btnT.textContent = running ? 'PAUSE' : 'PLAY'; last=0;
+  });
+  if(btnR) btnR.addEventListener('click', function(){
+    newGame(); running=true; if(btnT) btnT.textContent='PAUSE';
+  });
+  var KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+  cv.addEventListener('keydown', function(e){
+    var k=KEYS[e.key];
+    if(!k) return;
+    e.preventDefault();
+    want={dx:k[0], dy:k[1]};
+    lastInput=last;
+    if(!running){ running=true; if(btnT) btnT.textContent='PAUSE'; }
+  });
+})();
+</script>
+
+</body>
+</html>
