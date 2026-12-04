@@ -7,6 +7,54 @@ Placeholders: `<env>` is the `env` value in `02_infrastructure/environments/test
 `<rg>` the core resource group, `<domain>` the sandbox domain (e.g. `sb-<name>.unique.dev`). Most commands assume
 the namespace `unique`.
 
+## Permissions you need
+
+Check these before you start. Missing ones show up later as `403`, `401` or `Forbidden` errors that look like
+bugs.
+
+### Azure and Entra ID (to run Terraform)
+
+The full breakdown, per Terraform stage and identity, is in [01_bootstrap/README.md → Required permissions](../01_bootstrap/README.md#required-permissions).
+For a sandbox where you run every stage as your own user:
+
+| Scope | Role | Needed for |
+|---|---|---|
+| Subscription | `Owner` | Creating all resources, ~35 role assignments, 6 custom roles and a management lock; registering resource providers. `Contributor` is not enough. |
+| Entra ID | `Groups Administrator` + `Cloud Application Administrator` (or `Global Administrator`) | `day-0`: the `Terraform` app registration and its federated credentials. `day-2`: security groups, the Argo CD app registration and its role assignments. |
+| Entra ID | `Privileged Role Administrator` (or `Global Administrator`) | Only for `day-0` when you use the `Terraform` identity: granting it Microsoft Graph application permissions |
+| Entra ID, Argo CD enterprise app | `Cloud Application Administrator` | Only for Argo CD OIDC login: admin consent for `openid`, `profile`, `email`, `User.Read`, which `day-2` doesn't grant |
+| Azure OpenAI | Quota in the region (`swedencentral`) | Every model in `openai_cognitive_accounts` at its `sku_name` and `sku_capacity`; otherwise `day-2` fails on that deployment |
+
+Unique names: Key Vault, storage, ACR, Redis and Cognitive Services names must be unique across all of Azure, and
+custom role names across the tenant. Pick an `env` nobody else uses.
+
+### Your user, after Terraform
+
+Granted by `day-2` when your Entra object ID (`az ad signed-in-user show --query id -o tsv`) is in the tfvars:
+
+| tfvars list | Role you get | Needed for |
+|---|---|---|
+| `cluster_admin_user_ids` | `Azure Kubernetes Service RBAC Cluster Admin`, `Azure Kubernetes Service Cluster User Role` | `az aks get-credentials` and every `kubectl` command ([1.3](#13-forbidden-for-your-own-user)) |
+| `keyvault_secret_writer_user_ids` | `Key Vault Secrets Officer` on the core vault `hakv1<env>`, through a group | Storing and reading the Zitadel PAT `manual-zitadel-scope-mgmt-pat` ([5.2](#52-scope-management-pat)) |
+| `telemetry_observer_user_ids` | Telemetry Observer (custom role) | Optional: reading monitoring data |
+| `aks_api_server_authorized_ip_ranges` | (network, not a role) | Reaching a public API server from your current IP ([1.1](#11-kubectl-times-out)) |
+
+The group-based Key Vault role only exists when `entra_groups_enabled` is on. Azure role assignments can take a
+few minutes to apply.
+
+Mirroring with `az acr import` needs `Microsoft.ContainerRegistry/registries/importImage/action` on
+`uqhacr<env>` (`Contributor` or `Owner`); `AcrPush` alone isn't enough. Subscription `Owner` covers it.
+
+### Outside Azure
+
+| System | What you need | Needed for |
+|---|---|---|
+| GitHub | Your own fork of `hello-azure-v2`, with push access to `main` | Argo CD deploys from your fork's `main`. A fork of a public repository is **always public**: never commit secrets, tokens or passwords. Argo CD reads it without credentials. |
+| `uniquecr.azurecr.io` | A pull token (username and password) | Mirroring Unique's images and Helm charts (`mirroring/test/app.unique.yaml`, [3.2](#32-mirroring-unique-images-fails-with-401)) |
+| `Unique-AG/infrastructure` | Permission to open a pull request, and a review from the team that owns the `unique.dev` zone | Delegating your sandbox subdomain, without which no certificate is issued ([4.1](#41-certificates-are-not-issued)) |
+| Zitadel | The root user from `zitadel/zitadel.yaml` (`FirstInstance.Org.Human`) for the first login | Creating the scope-management service user, giving it the **instance** role `IAM_OWNER`, and creating the project and app ([5.2](#52-scope-management-pat)) |
+| Argo CD | `admin` password from `argocd-initial-admin-secret` (needs cluster access) | Syncing apps in the UI ([2.5](#25-argo-cd-login)) |
+
 ## Quick lookup
 
 | Symptom | Section |
